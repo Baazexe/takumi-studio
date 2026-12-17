@@ -1,0 +1,14 @@
+interface:
+  display_name: Takumi Studio
+  short_description: Design, render and check social graphics with Takumi
+  default_prompt: Use $takumi-studio to turn my brief into a finished social graphic
+    and check the rendered PNG.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

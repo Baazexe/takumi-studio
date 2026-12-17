@@ -1,0 +1,15 @@
+{
+  "name": "takumi-studio",
+  "private": true,
+  "scripts": {
+    "test": "node test.mjs"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "5.3.1",
+    "@fontsource/bodoni-moda": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@fontsource/inter": "5.3.2",
+    "@takumi-rs/core": "2.23.2",
+    "pngjs": "7.0.0"
+  }
+}

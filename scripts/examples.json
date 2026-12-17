@@ -1,0 +1,118 @@
+{
+  "launch": {
+    "layout": "cover",
+    "width": 1600,
+    "height": 900,
+    "palette": "night",
+    "kicker": "TAKUMI STUDIO",
+    "tag": "OPEN SOURCE",
+    "title": "One brief.\nSix prints.",
+    "note": "A design system for\nAI agents.",
+    "art": "press"
+  },
+  "escape": {
+    "layout": "vista",
+    "title": "Room to think",
+    "kicker": "FIELD NOTES",
+    "tag": "VOL. 04",
+    "note": "A weekend in the mountains",
+    "grain": 15
+  },
+  "data": {
+    "layout": "bars",
+    "width": 1080,
+    "height": 1080,
+    "palette": "carbon",
+    "kicker": "READER SURVEY",
+    "tag": "SAMPLE DATA",
+    "title": "How readers\nfound us",
+    "data": [
+      {
+        "label": "Search",
+        "value": 42
+      },
+      {
+        "label": "Friends",
+        "value": 31
+      },
+      {
+        "label": "Social",
+        "value": 19
+      },
+      {
+        "label": "Other",
+        "value": 8
+      }
+    ],
+    "unit": "%",
+    "footer": "100 responses"
+  },
+  "tips": {
+    "layout": "steps",
+    "width": 1080,
+    "height": 1080,
+    "palette": "acid",
+    "kicker": "THE EDITING DESK",
+    "tag": "CHECKLIST",
+    "title": "Before you publish",
+    "items": [
+      "Read it out loud.",
+      "Cut the slow opening.",
+      "Check every number.",
+      "Open every link.",
+      "Preview it on a phone."
+    ]
+  },
+  "sound": {
+    "layout": "poster",
+    "width": 1080,
+    "height": 1080,
+    "palette": "plum",
+    "art": "wave",
+    "title": "Resonance",
+    "face": "italic",
+    "footer": "An evening of sound",
+    "credit": "Hall A"
+  },
+  "custom": {
+    "layout": "custom",
+    "width": 1200,
+    "height": 630,
+    "palette": "marine",
+    "blocks": [
+      {
+        "text": "SOUND STUDIES",
+        "face": "mono",
+        "box": [68, 65, 440, 42],
+        "cap": 30
+      },
+      {
+        "text": "Echo",
+        "box": [64, 165, 550, 250],
+        "face": "serif",
+        "cap": 260
+      },
+      {
+        "text": "A listening guide",
+        "box": [70, 488, 485, 64],
+        "cap": 47,
+        "face": "body"
+      },
+      {
+        "art": "wave",
+        "box": [648, 40, 525, 545]
+      }
+    ]
+  },
+  "print": {
+    "layout": "poster",
+    "width": 1080,
+    "height": 1350,
+    "palette": "carbon",
+    "kicker": "OPEN STUDIO",
+    "title": "Paper folds",
+    "footer": "12 May",
+    "credit": "Print Room",
+    "art": "pleat"
+  }
+}
