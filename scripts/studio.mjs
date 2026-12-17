@@ -37,6 +37,10 @@ const lum = (v) =>
     .reduce((a, x, i) => a + x * [0.2126, 0.7152, 0.0722][i], 0)
 const contrast = (a, b) => (max(a, b) + 0.05) / (min(a, b) + 0.05)
 const fonts = {
+  poster: ['anton', 400, -0.019],
+  literary: ['fraunces', 600, -0.04],
+  grotesk: ['space-grotesk', 500, -0.043],
+  display: ['dm-serif-display', 400, -0.028],
   bold: ['inter', 800, -0.055],
   medium: ['inter', 600, -0.032],
   body: ['inter', 500, -0.019],
@@ -213,7 +217,7 @@ async function render(b, dir, lock) {
         'Choose an illustration or a local image filename',
       )
       assert(
-        !/^(graphic|phone)\.png$/i.test(kind),
+        !/^(graphic|phone|artwork-preview)\.png$/i.test(kind),
         'Rename the input asset to avoid output name collisions',
       )
       const path = resolve(dir, kind)
@@ -251,6 +255,7 @@ async function render(b, dir, lock) {
     minimum = textMin,
     gap = 0.15,
     tracking,
+    texture,
   ) {
     assert(typeof content === 'string' && content.length <= 480, 'Expected a short text string')
     if (tracking !== undefined)
@@ -321,7 +326,7 @@ async function render(b, dir, lock) {
           'Text collision between ' + t + ' and ' + other.text,
         )
       }
-      boxes.push({ text: t, face, size, fill, tracking, x: l, y: u, w: q.w, h: q.h })
+      boxes.push({ text: t, face, size, fill, tracking, texture, x: l, y: u, w: q.w, h: q.h })
       fg.push(type(t, face, size, fill, l - q.left, u - q.top, tracking))
     })
     return { top, bottom: top + z.ih, size }
@@ -368,7 +373,7 @@ async function render(b, dir, lock) {
       )
       const region = box(...v.box)
       if (has(v, 'text')) {
-        keys(v, 'text box cap face fill align valign gap tracking')
+        keys(v, 'text box cap face fill align valign gap tracking texture')
         await fit(
           v.text,
           region,
@@ -380,6 +385,7 @@ async function render(b, dir, lock) {
           textMin,
           v.gap,
           v.tracking,
+          v.texture,
         )
       } else if (has(v, 'art')) {
         keys(v, 'art box')
@@ -623,6 +629,43 @@ async function render(b, dir, lock) {
     H,
     fg.map((v) => ({ ...v, style: { ...v.style, color: '#ffffff' } })),
   )
+  // Reuse the measured glyph mask as a stencil for full-canvas ink.
+  const textures = new Map()
+  for (const box of boxes)
+    if (box.texture !== undefined) {
+      const file = box.texture
+      assert(
+        typeof file === 'string' &&
+          /^[a-zA-Z0-9_-]+\.png$/.test(file) &&
+          !/^(phone|graphic|artwork-preview)\.png$/i.test(file),
+        'Texture must be a local PNG with a unique filename',
+      )
+      if (!textures.has(file)) {
+        const path = resolve(dir, file)
+        const info = fs.lstatSync(path)
+        assert(
+          info.isFile() && info.size <= 12e6 && textures.size < 4,
+          'Use up to four textures under 12 MB',
+        )
+        const buf = fs.readFileSync(path)
+        assert(
+          buf.readUInt32BE(16) === W && buf.readUInt32BE(20) === H,
+          'Texture must match canvas size',
+        )
+        const tex = PNG.sync.read(buf)
+        assert(tex.width === W && tex.height === H, 'Texture size mismatch')
+        textures.set(file, tex.data)
+      }
+      const src = textures.get(file)
+      for (let y = box.y; y < box.y + box.h; y++)
+        for (let x = box.x; x < box.x + box.w; x++) {
+          const k = 4 * (y * W + x),
+            a = mask[k + 3] / 255
+          if (!a) continue
+          assert(src[k + 3] === 255, 'Use opaque texture inside lettering')
+          for (let j = 0; j < 3; j++) composite[k + j] = round(base[k + j] * (1 - a) + src[k + j] * a)
+        }
+    }
   // Reject any extra glyphs, unmeasured wrapping or spill beyond the measured box.
   const occupied = new Uint8Array(W * H)
   for (const b of boxes)
@@ -652,6 +695,7 @@ async function render(b, dir, lock) {
   for (const b of boxes) {
     let visible = 0,
       worst = 100
+    const pixels = textures.get(b.texture)
     const fgRGB = rgb(b.fill)
     for (let y = b.y; y < b.y + b.h; y++)
       for (let x = b.x; x < b.x + b.w; x++) {
@@ -659,7 +703,10 @@ async function render(b, dir, lock) {
         const v = [base[k], base[k + 1], base[k + 2]]
         if (mask[k + 3] > 64) {
           visible++
-          worst = min(worst, contrast(lum(v), lum(fgRGB)))
+          worst = min(
+            worst,
+            contrast(lum(v), pixels ? lum([pixels[k], pixels[k + 1], pixels[k + 2]]) : lum(fgRGB)),
+          )
         }
       }
     const required = b.size >= 0.046 * W ? 3 : 4.5
@@ -685,6 +732,7 @@ async function render(b, dir, lock) {
   return {
     png,
     thumb: preview(composite, W, H),
+    artThumb: preview(base, W, H),
     report: {
       engine: '@takumi-rs/core 2.23.2',
       node: process.version,
@@ -699,6 +747,7 @@ async function render(b, dir, lock) {
       copy,
       lockChecked: lock !== undefined,
       boxes,
+      textures: Array.from(textures.keys()),
       graphics,
     },
   }
@@ -733,14 +782,16 @@ async function main() {
   assert(!fs.existsSync(out), 'Choose an unused output directory')
   const brief = JSON.parse(fs.readFileSync(input, 'utf8'))
   const lock = lockFile === undefined ? undefined : JSON.parse(fs.readFileSync(lockFile, 'utf8'))
-  const { png, thumb, report } = await render(brief, dirname(resolve(input)), lock)
+  const { png, thumb, artThumb, report } = await render(brief, dirname(resolve(input)), lock)
   fs.mkdirSync(out)
   const write = (n, data) => fs.writeFileSync(join(out, n), data, { flag: 'wx' })
   if (lockFile) write('lock.json', JSON.stringify(lock, null, 2) + '\n')
   write('graphic.png', png)
   write('phone.png', thumb)
+  write('artwork-preview.png', artThumb)
   write('report.json', JSON.stringify(report, null, 2) + '\n')
   write('brief.json', JSON.stringify(brief, null, 2) + '\n')
+  for (const file of report.textures) fs.copyFileSync(resolve(dirname(input), file), join(out, file))
   for (const g of report.graphics)
     if (g.kind.includes('.') && !fs.existsSync(join(out, g.kind)))
       fs.copyFileSync(resolve(dirname(input), g.kind), join(out, g.kind))

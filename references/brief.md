@@ -16,7 +16,7 @@ The corresponding lock is `["One brief. Six prints.","A design system for AI age
 
 - width and height are integers, 480–3000 px per side and 0.55–2.0 width/height. Defaults are 1080 and 1350. grain is 0–22, default 0. Use 0 for flat brand colors. seed is an integer from 0 through 2147483647, default 7. Keep it fixed except for intended variation.
 - palette defaults to carbon and accepts linen (warm and dark green), signal (vermilion and near black), carbon (off-white and blue), night (navy and lime), acid (lime and black), marine (blue and gold), or plum (aubergine and peach). Override paper, ink and accent with six-digit hex strings. Some drawings also use fixed light and shadow colors. Use custom art for a strict palette.
-- Typeface choices are bold, medium, body (Inter), mono (IBM Plex Mono), tall (Barlow Condensed), serif and italic (Bodoni Moda). Use face to change the title. Supported type is printable ASCII, most Latin-1, curly English quotes, en/em dashes, ellipsis, bullet and euro sign. No emoji, CJK or complex scripts. Preserve unsupported copy and explain the font requirement. Never silently transliterate.
+- Typeface choices are poster (Anton), grotesk (Space Grotesk), literary (Fraunces), display (DM Serif Display), bold, medium, body (Inter), mono (IBM Plex Mono), tall (Barlow Condensed), serif and italic (Bodoni Moda). Use face to change the title. Supported type is printable ASCII, most Latin-1, curly English quotes, en/em dashes, ellipsis, bullet and euro sign. No emoji, CJK or complex scripts. Preserve unsupported copy and explain the font requirement. Never silently transliterate.
 - The CLI rejects unknown fields. Omit unused fields. Keep groups under 480 characters, lines under 150, six lines or fewer. No double spaces. Never use leading/trailing spaces to align text.
 - On presets supply title. Optional kicker and tag appear above it, note is secondary copy, footer and credit sit at bottom left and right. Omit footer and credit for vista. Optional fields are real content, never excuses to invent text.
 
@@ -35,7 +35,7 @@ Prefer your own local file. Legacy motifs are available for specific requests an
 
 ## Custom control
 
-All boxes are [left,top,width,height] in final pixels. Paint shapes and art in array order behind all type. A fill without text is a rectangle. Named colors ink, paper and accent or hex work in fill. Text uses cap as maximum size in pixels. Default align is left and valign is center. Options are left/center/right and top/center/bottom. gap scales extra interline spacing in em, default 0.15. Optional tracking overrides letter spacing in em between -0.06 and 0.25. Open it slightly when two letters touch. The engine fits each group at one size and measures actual ink. Align using ink edges, not estimated baselines. Set consistent caps for equal roles and compare actual sizes in the report.
+All boxes are [left,top,width,height] in final pixels. Paint shapes and art in array order behind all type. A fill without text is a rectangle. Named colors ink, paper and accent or hex work in fill. Text uses cap as maximum size in pixels. Default align is left and valign is center. Options are left/center/right and top/center/bottom. gap scales extra interline spacing in em, default 0.15. Optional tracking overrides letter spacing in em between -0.06 and 0.25. Open it slightly when two letters touch. For picture-filled type, texture takes an opaque full-canvas PNG filename. See [the plate guide](plates.md). The engine fits each group at one size and measures actual ink. Align using ink edges, not estimated baselines. Set consistent caps for equal roles and compare actual sizes in the report.
 
 ```json
 {
@@ -54,3 +54,5 @@ Start with 6% horizontal margins. Prefer a main title above 8% of width and supp
 ## Reproduce
 
 Run `node studio.mjs proof-a/brief.json replay proof-a/lock.json` from the project. The output includes local artwork files. To recreate the same pixels keep the project version, lockfile, platform, Node version, seed and inputs fixed. Compare report hashes. A natural-language prompt alone cannot fix the model's choices. Run `npm test` in a fresh project to exercise the renderer and expected failures.
+
+The engine reserves graphic.png, phone.png and artwork-preview.png for its own outputs. Use different names for artwork and textures. The artwork preview omits all editable text and final grain. Compare two locked same-size proofs with `node compare.mjs proof-a proof-b review.png`. The command needs a fresh output path.

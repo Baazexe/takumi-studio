@@ -7,7 +7,10 @@ for (const name of [
   'package.json',
   'package-lock.json',
   'studio.mjs',
+  'compare.mjs',
   'art.mjs',
+  'plates.mjs',
+  'editions.mjs',
   'test.mjs',
   'examples.json',
   'studies.mjs',
@@ -39,6 +42,11 @@ if (process.argv[3] === '--demo') {
   run(process.execPath, ['studies.mjs', 'studies'])
   for (const name of ['repair', 'attention']) {
     const base = 'studies/' + name + '/'
+    run(process.execPath, ['studio.mjs', base + 'brief.json', name, base + 'lock.json'])
+  }
+  run(process.execPath, ['editions.mjs', 'editions'])
+  for (const name of ['continuum', 'drift']) {
+    const base = 'editions/' + name + '/'
     run(process.execPath, ['studio.mjs', base + 'brief.json', name, base + 'lock.json'])
   }
 }
