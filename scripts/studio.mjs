@@ -48,6 +48,14 @@ const fonts = {
   tall: ['barlow-condensed', 700, -0.015],
   serif: ['bodoni-moda', 500, -0.046],
   italic: ['bodoni-moda', 500, -0.04, 'italic'],
+  black: ['inter', 900, -0.045],
+  narrow: ['barlow-condensed', 400, 0],
+  racing: ['barlow-condensed', 900, -0.012, 'italic'],
+  book: ['fraunces', 400, -0.026],
+  heavy: ['fraunces', 900, -0.032],
+  cursive: ['fraunces', 600, -0.026, 'italic'],
+  slanted: ['dm-serif-display', 400, -0.018, 'italic'],
+  light: ['inter', 300, -0.028],
 }
 const renderer = new Renderer({ loadDefaultFonts: false })
 for (const [name, [family, weight, , style = 'normal']] of Object.entries(fonts)) {
@@ -123,6 +131,37 @@ async function metrics(t, face, size, tracking) {
     'Ink measurement failed for ' + t,
   )
   return { w: r - l + 1, h: d - u + 1, left: l - pad, top: u - pad }
+}
+// A type specimen measures one supplied phrase. It has no layout or candidate art.
+async function specimen(lock, index, path) {
+  assert(
+    Array.isArray(lock) && lock.every((t) => typeof t === 'string'),
+    'Supply a JSON list of phrases',
+  )
+  const n = Number(index)
+  assert(Number.isInteger(n) && n > 0 && n <= lock.length, 'Select a phrase from 1 to ' + lock.length)
+  const text = clean(lock[n - 1].replaceAll('\n', ' '))
+  const choices = Object.keys(fonts)
+  const width = 990,
+    row = 119,
+    height = row * Math.ceil(choices.length / 2)
+  const content = []
+  for (const [i, face] of choices.entries()) {
+    const left = ((i % 2) * width) / 2 + 16
+    const top = floor(i / 2) * row
+    const sample = await metrics(text, face, 40)
+    let size = max(3, floor(min(102, (40 * 458) / sample.w, (40 * 78) / sample.h)))
+    let q = await metrics(text, face, size)
+    while (size > 3 && (q.w > 460 || q.h > 80)) q = await metrics(text, face, --size)
+    assert(q.w <= 460 && q.h <= 80, 'Choose a shorter phrase')
+    content.push(type(face + '   ' + size + ' px', 'mono', 14, '#756e63', left, top + 4))
+    content.push(
+      type(text, face, size, '#141414', left - q.left, top + 26 + round((80 - q.h) / 2) - q.top),
+    )
+  }
+  const data = await raw(width, height, content, '#f8f8f8')
+  fs.writeFileSync(path, PNG.sync.write({ width, height, data }), { flag: 'wx' })
+  console.log('Inspect the lettering in', path, 'at the intended reading size.')
 }
 const palettes = {
   signal: ['#ff5936', '#151411', '#fff3d5'],
@@ -225,7 +264,7 @@ async function render(b, dir, lock, measureOnly = false, stencilGroup = undefine
         'Choose an illustration or a local image filename',
       )
       assert(
-        !/^(graphic|phone|artwork-preview)\.png$/i.test(kind),
+        !/^(graphic|phone|artwork-preview|type-preview)\.png$/i.test(kind),
         'Rename the input asset to avoid output name collisions',
       )
       const path = resolve(dir, kind)
@@ -370,7 +409,31 @@ async function render(b, dir, lock, measureOnly = false, stencilGroup = undefine
   if (layout === 'custom') {
     keys(b, 'layout width height palette paper ink accent seed grain blocks quality')
     assert(Array.isArray(b.blocks) && b.blocks.length > 0 && b.blocks.length <= 48, 'Use 1–48 blocks')
-    for (const v of b.blocks) {
+    // Place fragments independently without breaking the locked phrase into new entries.
+    // A phrase occupies one index in both the copy lock and the stencil selector.
+    for (const block of b.blocks) {
+      if (block && has(block, 'parts')) {
+        keys(block, 'parts')
+        assert(
+          Array.isArray(block.parts) && block.parts.length >= 2 && block.parts.length <= 6,
+          'Use 2–6 text parts per phrase',
+        )
+        const start = copy.length,
+          first = groups.length
+        for (const piece of block.parts) {
+          assert(piece && typeof piece.text === 'string', 'Every part needs editable text')
+          await place(piece)
+        }
+        const phrase = copy.splice(start).join(' ')
+        assert(
+          phrase.length <= 480 && groups.length - first <= 6,
+          'Keep a phrase within 480 characters and six lines',
+        )
+        copy.push(phrase)
+        groups.fill(start + 1, first)
+      } else await place(block)
+    }
+    async function place(v) {
       assert(
         Array.isArray(v.box) && v.box.length === 4 && v.box.every(Number.isFinite),
         'Supply box [x,y,width,height]',
@@ -685,7 +748,7 @@ async function render(b, dir, lock, measureOnly = false, stencilGroup = undefine
       assert(
         typeof file === 'string' &&
           /^[a-zA-Z0-9_-]+\.png$/.test(file) &&
-          !/^(phone|graphic|artwork-preview)\.png$/i.test(file),
+          !/^(phone|graphic|artwork-preview|type-preview)\.png$/i.test(file),
         'Texture must be a local PNG with a unique filename',
       )
       if (!textures.has(file)) {
@@ -773,6 +836,11 @@ async function render(b, dir, lock, measureOnly = false, stencilGroup = undefine
   }
   const thumb = preview(composite, W, H)
   const artThumb = preview(base, W, H)
+  // Isolate spacing and hierarchy. Keep the real outlines and placement, drop surface effects.
+  const inkOnly = Buffer.alloc(mask.length, 255)
+  for (let i = 0; i < mask.length; i += 4)
+    inkOnly[i] = inkOnly[i + 1] = inkOnly[i + 2] = 255 - mask[i + 3]
+  const typeThumb = preview(inkOnly, W, H)
   // Compare the actual 360px proof to the same art without text. A glyph that
   // measured well at full size can disappear after antialiasing and reduction.
   const phone = PNG.sync.read(thumb)
@@ -813,10 +881,11 @@ async function render(b, dir, lock, measureOnly = false, stencilGroup = undefine
     png,
     thumb,
     artThumb,
+    typeThumb,
     report: {
       engine: '@takumi-rs/core 2.23.2',
       quality: feed ? 'feed' : 'standard',
-      previews: { phone: hash(thumb), art: hash(artThumb) },
+      previews: { phone: hash(thumb), art: hash(artThumb), type: hash(typeThumb) },
       node: process.version,
       platform: process.platform,
       arch: process.arch,
@@ -859,6 +928,13 @@ function preview(data, w, h) {
 }
 async function main() {
   const [input, out, lockFile, ...extra] = process.argv.slice(2)
+  if (out === '--specimen') {
+    assert(
+      input && lockFile && extra.length === 1 && /\.png$/i.test(extra[0]),
+      'Usage: node studio.mjs lock.json --specimen 1 faces.png',
+    )
+    return specimen(JSON.parse(fs.readFileSync(input, 'utf8')), lockFile, extra[0])
+  }
   const stencil = out === '--stencil'
   assert(
     stencil ? extra.length === 2 && lockFile && /\.png$/i.test(extra[1]) : !extra.length,
@@ -880,13 +956,18 @@ async function main() {
     console.log(JSON.stringify(result, null, 2))
     return
   }
-  const { png, thumb, artThumb, report } = await render(brief, dirname(resolve(input)), lock)
+  const { png, thumb, artThumb, typeThumb, report } = await render(
+    brief,
+    dirname(resolve(input)),
+    lock,
+  )
   fs.mkdirSync(out)
   const write = (n, data) => fs.writeFileSync(join(out, n), data, { flag: 'wx' })
   if (lockFile) write('lock.json', JSON.stringify(lock, null, 2) + '\n')
   write('graphic.png', png)
   write('phone.png', thumb)
   write('artwork-preview.png', artThumb)
+  write('type-preview.png', typeThumb)
   write('report.json', JSON.stringify(report, null, 2) + '\n')
   write('brief.json', JSON.stringify(brief, null, 2) + '\n')
   for (const file of report.textures) fs.copyFileSync(resolve(dirname(input), file), join(out, file))

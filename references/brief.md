@@ -26,7 +26,7 @@ The optional stencil uses white lettering on a transparent canvas and skips all 
 
 - width and height are integers, 480–3000 px per side and 0.55–2.0 width/height. Defaults are 1080 and 1350. grain is 0–22, default 0. Use 0 for flat brand colors. seed is an integer from 0 through 2147483647, default 7. Keep it fixed except for intended variation.
 - palette defaults to carbon and accepts linen (warm and dark green), signal (vermilion and near black), carbon (off-white and blue), night (navy and lime), acid (lime and black), marine (blue and gold), or plum (aubergine and peach). Override paper, ink and accent with six-digit hex strings. Some drawings also use fixed light and shadow colors. Use custom art for a strict palette.
-- Typeface choices are poster (Anton), grotesk (Space Grotesk), literary (Fraunces), display (DM Serif Display), bold, medium, body (Inter), mono (IBM Plex Mono), tall (Barlow Condensed), serif and italic (Bodoni Moda). Use face to change the title. Supported type is printable ASCII, most Latin-1, curly English quotes, en/em dashes, ellipsis, bullet and euro sign. No emoji, CJK or complex scripts. Preserve unsupported copy and explain the font requirement. Never silently transliterate.
+- Typeface choices are poster (Anton), grotesk (Space Grotesk), literary (Fraunces), display (DM Serif Display), bold, medium, body (Inter), mono (IBM Plex Mono), tall (Barlow Condensed), serif and italic (Bodoni Moda). Use face to change the title. Additional settings use the same installed families. Choose black (Inter 900), light (Inter 300), narrow (Barlow Condensed 400), racing (Barlow Condensed 900 italic), book (Fraunces 400), heavy (Fraunces 900), cursive (Fraunces 600 italic) or slanted (DM Serif Display italic). Supported type is printable ASCII, most Latin-1, curly English quotes, en/em dashes, ellipsis, bullet and euro sign. No emoji, CJK or complex scripts. Preserve unsupported copy and explain the font requirement. Never silently transliterate.
 - The CLI rejects unknown fields. Omit unused fields. Keep groups under 480 characters, lines under 150, six lines or fewer. No double spaces. Never use leading/trailing spaces to align text.
 - On presets supply title. Optional kicker and tag appear above it, note is secondary copy, footer and credit sit at bottom left and right. Omit footer and credit for vista. Optional fields are real content, never excuses to invent text.
 
@@ -67,8 +67,21 @@ All boxes are [left,top,width,height] in final pixels. Paint shapes and art in a
 
 Start with 6% horizontal margins. Prefer a main title above 8% of width and supporting text above 3.3%. Leave at least 2% between unrelated elements. Aim for 4.5 or better contrast. Standard mode checks 3 for large type and 4.5 for other text before grain. Feed mode checks at least 4.5 for every line. Keep captions readable even if a lower value passes.
 
+## Compose a phrase
+
+For a text group with several placements, use a single block containing `parts` instead of a single `text`. Each part has its own text, box and optional text settings in absolute canvas coordinates. Order the pieces as the phrase is read. They join with one ordinary space for copy checks and share a single stencil index. Use 2–6 parts, at most six lines combined and 480 characters. Do not divide a word. Keep a required single line intact. A normal multiline block is preferable for equally sized lines.
+
+For a lock entry of `"Open late"`, this is one block.
+
+```json
+{"parts":[
+  {"text":"Open","box":[60,66,960,360],"face":"black","cap":380,"valign":"top"},
+  {"text":"late","box":[350,464,670,360],"face":"slanted","cap":375,"align":"right"}
+]}
+```
+
 ## Reproduce
 
 Run `node studio.mjs proof-a/brief.json replay proof-a/lock.json` from the project. The output includes local artwork files. To recreate the same pixels keep the project version, lockfile, platform, Node version, seed and inputs fixed. Compare report hashes. A natural-language prompt alone cannot fix the model's choices. Run `npm test` in a fresh project to exercise the renderer and expected failures.
 
-The engine reserves graphic.png, phone.png and artwork-preview.png for its own outputs. Use different names for artwork and textures. The artwork preview omits all editable text and final grain. Compare two locked same-size proofs with `node compare.mjs proof-a proof-b review.png`. The command needs a fresh output path. When either layout has no image layer, both thumbnails retain the lettering. Append `--type` to keep it visible over imagery too.
+The engine reserves graphic.png, phone.png, type-preview.png and artwork-preview.png for its own outputs. Use different names for artwork and textures. The artwork preview omits all editable text and final grain. Compare two locked same-size proofs with `node compare.mjs proof-a proof-b review.png`. The command needs a fresh output path. When either layout has no image layer, both thumbnails retain the lettering. Append `--type` to keep it visible over imagery too. For current proofs use `--edit` to compare the full composition, isolated lettering and underlying surface together. The separate type preview shows the outlines in black on white, ignoring any applied texture or color.

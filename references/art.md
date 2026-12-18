@@ -1,10 +1,14 @@
 # Type and composition
 
-## Try a page made of words
+## Listen to the wording
 
-Use the custom layout. Start with one line at its intended size, then decide how much silence it needs. For a lecture, the entire argument might be the space between two words. For a club flyer, the date might carry more visual weight than the name. A publisher's cover can depend entirely on a surprising crop of a supplied image.
+Run `node studio.mjs lock.json --specimen 1 faces.png` from the initialized folder for a contact sheet of the exact first phrase in 19 available settings. Use any other group number if appropriate. Labels show the face name and sample size. The sample uses default tracking and fits each face to the same area. Use a fresh file. The sample is a type study. Choose the final scale in context.
 
-Test the same headline in contrasting voices with `node studio.mjs brief.json --measure lock.json`. Read the visible height, line width and bearing of each version. The most efficient fit may not be the most expressive. If the title feels like a default, move the entire group to another part of the page or change its scale relative to the information. Never add a graphic merely to occupy the gap.
+Compare the shapes that actually repeat in this phrase. Look at the opening and ending edges, rhythm of vertical strokes, apertures, spaces after punctuation and the weight of any numerals. Choose what gives the writing a voice. Decide where two words should pull together and where the reader should slow down. Treat titles, subheads, times and prices as different parts of one sentence.
+
+Use `parts` when an important word needs independent scale or position in a phrase. Preserve reading order. A line break should reward a second look or make the sentence easier to read. Confirm in the measured result that neighboring letters still separate. Compare actual ink edges and adjust the baseline for descenders when aligning two labels.
+
+Use `node compare.mjs proof-a proof-b edit.png --edit` to isolate the type while preserving every position. Check which word wins on shape alone. The artwork can change the reading, so always inspect the complete pages too.
 
 ## When type determines the artwork
 

@@ -7,8 +7,12 @@ import pngjs from 'pngjs'
 const { PNG } = pngjs
 const [left, right, path, mode, ...extra] = process.argv.slice(2)
 assert(
-  left && right && path?.endsWith('.png') && (!mode || mode === '--type') && !extra.length,
-  'Usage: node compare.mjs first-proof second-proof review.png [--type]',
+  left &&
+    right &&
+    path?.endsWith('.png') &&
+    (!mode || mode === '--type' || mode === '--edit') &&
+    !extra.length,
+  'Usage: node compare.mjs first-proof second-proof review.png [--type | --edit]',
 )
 function inspect(dir) {
   const read = (name) => fs.readFileSync(join(dir, name))
@@ -49,7 +53,19 @@ function inspect(dir) {
     assert.equal(p.width, 360)
     assert.equal(p.height, Math.round((360 * report.height) / report.width))
   }
-  return { report, art, phone, lock }
+  let type
+  if (mode === '--edit') {
+    assert(report.previews?.type, 'Re-render for a type preview, or use --type with an older proof')
+    const bytes = read('type-preview.png')
+    assert.equal(
+      createHash('sha256').update(bytes).digest('hex'),
+      report.previews.type,
+      'Type proof changed after render',
+    )
+    type = PNG.sync.read(bytes)
+    assert(type.width === phone.width && type.height === phone.height, 'Invalid type preview')
+  }
+  return { report, art, phone, lock, type }
 }
 const a = inspect(left),
   b = inspect(right)
@@ -67,27 +83,32 @@ for (let i = 0; i < data.length; i += 4) data[i] = data[i + 1] = data[i + 2] = 3
 const useType = mode === '--type' || [a, b].some((p) => p.report.graphics.length === 0)
 for (const [n, proof] of [a, b].entries()) {
   const { phone } = proof
-  const art = useType ? phone : proof.art
   const x = 12 + 372 * n
-  // At 120px, check the color and grayscale versions side by side.
-  for (let y = 0; y < small; y++)
-    for (let u = 0; u < 120; u++) {
-      const color = [0, 0, 0]
-      let count = 0
-      for (let v = Math.floor((y * h) / small); v < Math.floor(((y + 1) * h) / small); v++)
-        for (let j = 0; j < 3; j++) {
-          for (let c = 0; c < 3; c++) color[c] += art.data[(v * 360 + u * 3 + j) * 4 + c]
-          count++
+  const layers = mode === '--edit' ? [phone, proof.type, proof.art] : [useType ? phone : proof.art]
+  for (const [j, layer] of layers.entries()) {
+    const offset = mode === '--edit' ? x + j * 120 : x + 54
+    for (let y = 0; y < small; y++)
+      for (let u = 0; u < 120; u++) {
+        const color = [0, 0, 0]
+        let count = 0
+        for (let v = Math.floor((y * h) / small); v < Math.floor(((y + 1) * h) / small); v++) {
+          for (let t = 0; t < 3; t++) {
+            for (let c = 0; c < 3; c++) color[c] += layer.data[(v * 360 + u * 3 + t) * 4 + c]
+            count++
+          }
         }
-      const k = ((12 + y) * width + x + 54 + u) * 4
-      const grey = Math.round((0.2126 * color[0] + 0.7152 * color[1] + 0.0722 * color[2]) / count)
-      for (let c = 0; c < 3; c++) {
-        data[k + c] = Math.round(color[c] / count)
-        data[k + 132 * 4 + c] = grey
+        const k = ((12 + y) * width + offset + u) * 4
+        const grey = Math.round((0.2126 * color[0] + 0.7152 * color[1] + 0.0722 * color[2]) / count)
+        for (let c = 0; c < 3; c++) {
+          data[k + c] = Math.round(color[c] / count)
+          if (mode !== '--edit') data[k + 132 * 4 + c] = grey
+        }
       }
-    }
+  }
   for (let y = 0; y < h; y++)
     phone.data.copy(data, 4 * ((24 + small + y) * width + x), y * 1440, (y + 1) * 1440)
 }
 fs.writeFileSync(path, PNG.sync.write({ data, width, height }), { flag: 'wx' })
+if (mode === '--edit')
+  console.log('Each group shows the complete page, isolated type and background.')
 console.log('View', path, 'from top to bottom. The columns follow the supplied order.')

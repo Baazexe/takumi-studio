@@ -263,6 +263,94 @@ try {
   assert.match(stencil(2, 'letters').stderr, /EEXIST/)
   assert.deepEqual(fs.readFileSync(maskPath), bytes)
   console.log('ok', ++count, 'stencil-guardrails')
+  // Two separately typeset words are still one public phrase and stencil.
+  const split = {
+    ...live,
+    blocks: [
+      {
+        parts: [
+          { text: 'Ocean', face: 'heavy', cap: 230, box: [50, 60, 970, 260] },
+          { text: 'research', face: 'narrow', cap: 157, align: 'right', box: [50, 355, 970, 180] },
+        ],
+      },
+      { text: 'Undertow', face: 'black', cap: 80, box: [50, 690, 970, 120] },
+    ],
+  }
+  const splitLock = [...exact].reverse()
+  const splitDir = run('phrase', split, null, splitLock)
+  const outcome = JSON.parse(fs.readFileSync(join(splitDir, 'report.json')))
+  assert.deepEqual(outcome.copy, splitLock)
+  assert.equal(outcome.boxes.length, 3)
+  const select = (n) => {
+    const path = join(root, 'select-' + n + '.png')
+    const res = spawnSync(
+      process.execPath,
+      [
+        runner,
+        join(splitDir, 'brief.json'),
+        '--stencil',
+        join(splitDir, 'lock.json'),
+        String(n),
+        path,
+      ],
+      { encoding: 'utf8' },
+    )
+    assert.equal(res.status, 0, res.stderr)
+    const data = pngjs.PNG.sync.read(fs.readFileSync(path)).data
+    return outcome.boxes.map((b) => {
+      for (let y = b.y; y < b.y + b.h; y++)
+        for (let x = b.x; x < b.x + b.w; x++) if (data[(y * 1080 + x) * 4 + 3] > 128) return true
+      return false
+    })
+  }
+  assert.deepEqual(select(1), [true, true, false])
+  assert.deepEqual(select(2), [false, false, true])
+  console.log('ok', ++count, 'preserve-phrase-selection')
+  run('wrong-split', split, /Missing or changed/, ['research Ocean', 'Undertow'])
+  run('missing-piece', { ...live, blocks: [{ parts: [] }] }, /2–6 text parts/, exact)
+  run(
+    'art-piece',
+    { ...live, blocks: [{ parts: [live.blocks[0], { art: 'wave' }] }] },
+    /editable text/,
+    exact,
+  )
+  run('reserved-type', { ...print, art: 'type-preview.png' }, /Rename the input/)
+  const specimenPath = join(root, 'faces.png')
+  const audition = (n) =>
+    spawnSync(
+      process.execPath,
+      [runner, join(splitDir, 'lock.json'), '--specimen', n, specimenPath],
+      { encoding: 'utf8' },
+    )
+  assert.match(audition('0').stderr, /Select a phrase/)
+  const types = audition('1')
+  assert.equal(types.status, 0, types.stderr)
+  const faces = pngjs.PNG.sync.read(fs.readFileSync(specimenPath))
+  assert.equal(faces.height, 1190)
+  assert.equal(faces.width, 990)
+  for (let i = 0; i < 19; i++) {
+    let count = 0
+    for (let y = 0; y < 86; y++)
+      for (let x = 0; x < 470; x++) {
+        const k = (Math.floor(i / 2) * 119 + 24 + y) * 990 + (i % 2) * 495 + 12 + x
+        if (faces.data[k * 4] < 100) count++
+      }
+    assert(count > 50, 'Empty specimen ' + i)
+  }
+  assert.match(audition('1').stderr, /EEXIST/)
+  console.log('ok', ++count, 'specimen')
+  const edited = review('feed', 'feed-second', 'edit', '--edit')
+  assert.equal(edited.status, 0, edited.stderr)
+  const sheet = pngjs.PNG.sync.read(fs.readFileSync(join(root, 'edit.png')))
+  const column = (x) => sheet.data.readUInt32BE((13 * sheet.width + x) * 4)
+  assert.equal(column(134), 0xffffffff)
+  assert.notEqual(column(14), column(134))
+  const typeFile = join(root, 'feed-second', 'type-preview.png')
+  const originalType = fs.readFileSync(typeFile)
+  fs.writeFileSync(typeFile, fs.readFileSync(join(root, 'feed-second', 'phone.png')))
+  assert.match(review('feed', 'feed-second', 'bad-edit', '--edit').stderr, /Type proof changed/)
+  fs.writeFileSync(typeFile, originalType)
+  console.log('ok', ++count, 'check-separated-layers')
   run('feed-missing-lock', live, /requires a copy lock/)
   run('feed-order', live, /copy lock order/, [...exact].reverse())
   run(

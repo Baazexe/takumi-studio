@@ -1,6 +1,6 @@
 # Takumi Studio
 
-Turn a short brief into two original poster concepts, compare them at phone size, and keep the full-resolution PNG and editable source.
+Give a coding agent a brief. It designs two posters with Takumi, compares them at phone size, and delivers its pick as a full-resolution PNG with editable source.
 
 | After hours | Drift |
 |:---:|:---:|
@@ -30,9 +30,19 @@ This creates a new folder, installs pinned dependencies there with npm lifecycle
 
 A chat window that only reads links can help write the brief. The PNG requires a machine that can execute the renderer. If you already use Takumi, keep this project separate from your app. The skill pins its own compatible version.
 
-## Make the message visible
+## Work with the actual words
 
-The [design guide](references/direction.md) starts an open brief by setting the words on a plain page. Try two different ways to read the message. Both can use only type. Add a picture when it contributes something specific, such as a detail the reader would otherwise miss.
+The [art direction guide](references/direction.md) asks what would still work if you swapped in an unrelated title. A direction that could advertise anything needs a more specific idea. The agent tries two distinct compositions, chooses the medium for each, then evaluates the visible result. Both designs can be entirely typographic.
+
+Try a type specimen from inside the demo folder.
+
+```sh
+node studio.mjs type-only.lock.json --specimen 1 faces.png
+```
+
+Open `faces.png` to see the same phrase in 19 settings from eight font families. Change the number to choose another entry in the copy lock. For unusual arrangements, [parts](references/brief.md#compose-a-phrase) lets each word or group occupy a different position and size while preserving the phrase for copy checks and stencils.
+
+## Measure before rendering
 
 For original feed posters, use a custom brief with `"quality":"feed"` and the approved copy lock. Measure type before creating the finished artwork.
 
@@ -50,10 +60,12 @@ For an original brief the agent develops two concepts with the same approved tex
 From the initialized project, compare two proof directories that share a canvas size and copy lock.
 
 ```sh
-node compare.mjs proof-a proof-b review.png
+node compare.mjs proof-a proof-b review.png --edit
 ```
 
-The top row shows a color and grayscale thumbnail of each concept at 120 pixels wide. When either design has no imagery, both thumbnails keep the type. When both use images, the thumbnails isolate the artwork. Append `--type` to keep the lettering visible on both. The lower row always shows the finished posters at 360 pixels wide. Read the smallest detail there. The command flags mismatched locks, changed graphics and duplicate submissions. You or your agent make the creative choice.
+Read each set of three thumbnails from left to right. The first shows the complete page. The second shows just the lettering in black on white. The third shows the background without the lettering. Check how each part contributes, then read the full 360 px proofs below. The command checks matching locks, altered PNGs and duplicate submissions. It leaves the choice to the person or agent inspecting the designs.
+
+Omit `--edit` for the original color and grayscale comparison. Use `--type` for color and grayscale views of both finished posters, including older proofs without a type preview.
 
 ## Use the actual shape of a word
 
@@ -99,7 +111,7 @@ node studio.mjs type-only.json my-poster type-only.lock.json
 npm test
 ```
 
-Each run writes a full-size PNG, a 360-pixel-wide preview, a separate artwork preview, a copy of the brief, local artwork, the lock if supplied, and a JSON report. Re-render the same saved inputs with the same dependencies and platform to reproduce a design. Fresh model responses to the same prose can vary.
+Each run writes a full-size PNG, a 360-pixel-wide preview, separate artwork and type previews, a copy of the brief, local artwork, the lock if supplied, and a JSON report. Re-render the same saved inputs with the same dependencies and platform to reproduce a design. Fresh model responses to the same prose can vary.
 
 ## Limits
 

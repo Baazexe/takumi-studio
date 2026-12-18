@@ -1,36 +1,46 @@
-# Decide what deserves to be seen
+# Art direction for an unfamiliar brief
 
-Start with the words, audience, venue and any real assets. A poster can be complete with letters and space. When an existing photograph, a document or a chart carries the point, give it room. Draw only when the drawing makes a specific contribution.
+Take responsibility for the visual decision. Use this process silently. Respect a supplied identity, reference, series or strict format before experimenting.
 
-## Read the brief like an editor
+## Find the part of the brief that changes the design
 
-- Identify the one thing a person needs to notice first. It might be an uncomfortable gap, the price, the subject's face, the title or a single word within a title. Find the second thing they should notice. Give the two different visual weights.
-- Notice what the audience already knows. A picture of the noun in the headline often adds no information. Keep a picture if it supplies evidence, an emotion, a contradiction, a sense of scale or an experience that the words cannot carry alone.
-- Anchor aesthetic choices to actual references if provided. Describe concrete relationships such as headline width relative to the page, crop, density, contrast, letter spacing and the largest unoccupied area. Preserve the relevant relationship in a new composition. Respect the user's exclusions and avoid tracing another designer's composition.
-- Treat the user's rejected work as design evidence. List the recurring choices that made those pieces feel interchangeable. Change the governing idea first. Replacing the palette on the same layout rarely addresses a rejection.
+Imagine where a real person would encounter the piece. Identify what should catch them, what they should understand a moment later and which practical detail they will look for when interested. Decide how the work should sound to that person. “Beautiful”, “premium”, “modern” and “bold” leave almost every decision open. “A public warning delivered with absurd politeness” or “a personal invitation printed at industrial scale” makes choices possible.
 
-## Choose the medium before the imagery
+Find one observed detail, physical behavior, cultural convention, verbal turn or relationship between facts that belongs to this subject. Look for the difference between this occasion and its nearest neighbor. Real source material matters more than a clever concept when identity, evidence or a product is central.
 
-| What carries the message | Start here | What to test |
-| --- | --- | --- |
-| A memorable phrase, performance, announcement or invitation | Typeset only the approved copy on a flat field. Use one family if it can do the job. | Does the placement make us read the phrase with the right rhythm? |
-| A person, location, product or reported event | Use relevant, authorized photography, a scan or a source fragment. Decide the crop first. | Does the chosen detail reveal something specific? Preserve context and any required credit. |
-| A comparison, process or change over time | Compose the actual values, units, sequence or document. | Does someone see the relationship without a caption explaining the chart? |
-| An idea that depends on a spatial contradiction or an unphotographable event | Consider a single authored visual, a cutout, a physical print process or illustration. | Would removing it lose an essential part of the idea? Could the image imply the opposite? |
+Before committing to a direction, try replacing the title with the name of a plausible unrelated event, brand or cause. If the entire composition would still make equal sense, identify the interchangeable part. Change a structural decision. A new color or a decorative object rarely solves this. A restrained typographic notice can be specific through the way its words are read.
 
-These are starting points. Preserve the user's medium when specified. If a photo is essential and missing, ask for it. If optional, try a direction that works without it. Never invent documentary evidence.
+## Develop two different arguments
 
-## Make two decisions that lead to different pages
+Make two independent decisions for an open creative brief. Choose the media after deciding what each should communicate. Either or both may be type alone. A different palette, font or rendering technique on the same arrangement counts as one argument. Change what occupies the page and where the viewer starts.
 
-For an unconstrained brief, one candidate should usually need no representational imagery. Try the words alone first. A second direction must change how someone encounters the message. For example, a quiet single line surrounded by an uncomfortable amount of empty space and a tight page in which the words run almost edge to edge ask the reader to move at different speeds. They can both be type-only.
+- Start from language when rhythm, voice or a particular word can carry the idea. Let a reader feel the emphasis through the construction of the phrase. Inspect the actual letters before committing to a face. A single undisturbed line can be stronger than a typographic trick.
+- Start from a source when a face, specimen, image, product, record, table or detail provides the evidence. Decide which crop changes what we notice. Preserve context and credits. Never invent a testimonial, date, receipt, label or documentary photograph.
+- Start from a relationship when scale, time, loss, accumulation, sequence or comparison is essential. Give the relationship a visible consequence in the type, spacing, image or data. Preserve quantitative meaning. Use a chart when an exact difference matters.
+- Start from an authored image when the picture creates an experience that disappears without it. Choose the most informative instant, distance, angle and crop. If you cannot render a convincing object in the available medium, reconsider the concept. Avoid assembling a scene out of geometric approximations to fill space.
 
-- Give the page an organizing principle. Try a line of type spanning the measure, two incompatible scales, a crop that withholds the subject, or a conspicuous absence. Choose one. Make the title, small details and margins respond to it.
-- Choose the actual letters, not a font category. Inspect the title in two faces during measurement. Look at the shapes of the first and last letters, counters, descenders and word spaces. Give a curved or slanted edge a small optical adjustment when needed. Avoid dragging every font to its tightest tracking.
-- Resolve the small print. Align dates, venue and description with a meaningful edge. Make the gap between related items smaller than the gap between groups. A separate footer bar, a logo substitute or an extra divider needs a reason.
-- Keep any material treatment accountable. A scan line can express movement. A physical fold can conceal information. Film grain, halftones and glow do not grant a page character by themselves. Never add a process just to demonstrate the tool.
+Honor a requested treatment. If the user supplies references, study concrete proportions, edge relationships, voice, palette and the degree of finish. If they rejected previous work, change the recurring choices behind it. Avoid copying specific compositions. Consult a local reference only when permitted.
 
-## Edit before choosing
+## Three examples of editing an idea
 
-Look at both finished thumbnails. Where does your eye land, and where does it go next? If the first two reads are the same in both proposals, reconsider the second. Check what is lost when you take away the picture, the accent or the decorative treatment. Keep the simpler version if the meaning survives. If both feel generic, say so and change direction while the render budget allows. There is no duty to call a weak design good.
+These demonstrate questions to ask. Never import their layouts as templates.
 
-Judge the work by the medium. Read typography in place. Verify photos against their source. Trace quantitative marks to the data. For an illustration, inspect the text-free version to see whether it supports or undermines the words. Save a short rationale and attempt history for a requested comparison. Keep ordinary delivery focused on the work.
+- A seed exchange needs participants to bring something. An elegant plant drawing could also sell a nursery. What if giving and receiving had equal weight? Set the two actions as reciprocal halves, or use a supplied seed packet split at its opening. Keep a single plant detail only if it explains a variety that matters.
+- A report on an eight-minute delay might lead with a huge eight. Would anyone know if that is good or bad? If the underlying timetable is available, line up scheduled and actual departures. Make the missed connection visible in the gap. Keep the original values intact.
+- A collection of private letters could invite a fountain pen, script and aged paper. Test a brutally close crop of a real deletion, or isolate one authorized fragment in the margins of an otherwise formal page. The choice rests on whether the work concerns intimacy or censorship.
+
+## Make the entire page belong together
+
+Establish one spatial rule specific to the idea. Let it determine the largest shape, the title and at least one practical detail. Let a photo edge carry the date, a break in the type hold the information, or a single alignment govern very different scales. Aim for a coherent whole even when the reading is intentionally dissonant.
+
+Check the main shape at stamp size. Push scale or cropping decisively if the page feels timid. Choose color for a reason tied to the context, a source, or the intended emotional temperature. Avoid habitual warm paper with fashionable italics, neon on navy, stock gradients, fake print debris, decorative orbital lines, random motifs and interface chrome. Use a familiar device only if removing it costs something clear.
+
+Protect useful empty space. A gap is doing work if it creates a pause, distance, tension or an order of reading. If the only reason for a gap is that the illustration and footer live in separate boxes, redistribute the page. Let small information participate in the composition. Avoid the automatic top headline, middle icon and bottom strip.
+
+## Choose from the rendered evidence
+
+Inspect the finished pair without reading your own explanation. For each one, name the first thing actually seen and the strongest unintended interpretation. If the idea works only after explaining how the code was written, treat it as unresolved.
+
+Use the three views in the editing sheet. Does removing the surface reveal weak typography? Does the artwork suggest a different subject? Could deleting a mark make the action or phrase clearer? A quiet background is valid. A type-only page has no obligation to carry an image. Type and artwork may also depend on each other.
+
+Resolve ties by which page is more specific to this audience while keeping the message intact. Spend the revision on the largest visible weakness, including a change of premise when allowed. Compare the revision with the original and retain the stronger one. Respect the trial limit. Record the actual choice even if the outcome is weak.
