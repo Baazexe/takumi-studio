@@ -15,6 +15,8 @@ for (const name of [
   'editions.mjs',
   'test.mjs',
   'examples.json',
+  'type-only.json',
+  'type-only.lock.json',
   'studies.mjs',
 ]) {
   copyFileSync(
@@ -41,6 +43,7 @@ if (process.argv[3] === '--demo') {
   const install = ['ci', '--ignore-scripts', '--include=optional', '--no-audit', '--no-fund']
   if (process.platform === 'win32') run('cmd.exe', ['/d', '/c', 'npm', ...install])
   else run('npm', install)
+  run(process.execPath, ['studio.mjs', 'type-only.json', 'type-only', 'type-only.lock.json'])
   run(process.execPath, ['studies.mjs', 'studies'])
   for (const name of ['repair', 'attention']) {
     const base = 'studies/' + name + '/'

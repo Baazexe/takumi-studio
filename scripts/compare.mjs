@@ -1,14 +1,14 @@
-// Compare the pictures before reading the copy. No automatic aesthetic score.
+// Inspect the page at two sizes, keeping the type visible where it carries the design.
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 import pngjs from 'pngjs'
 const { PNG } = pngjs
-const [left, right, path, ...extra] = process.argv.slice(2)
+const [left, right, path, mode, ...extra] = process.argv.slice(2)
 assert(
-  left && right && path?.endsWith('.png') && !extra.length,
-  'Usage: node compare.mjs first-proof second-proof review.png',
+  left && right && path?.endsWith('.png') && (!mode || mode === '--type') && !extra.length,
+  'Usage: node compare.mjs first-proof second-proof review.png [--type]',
 )
 function inspect(dir) {
   const read = (name) => fs.readFileSync(join(dir, name))
@@ -63,9 +63,13 @@ const h = a.phone.height,
   height = small + 36 + h
 const data = Buffer.alloc(width * height * 4, 255)
 for (let i = 0; i < data.length; i += 4) data[i] = data[i + 1] = data[i + 2] = 30
-for (const [n, { art, phone }] of [a, b].entries()) {
+// Keep the same comparison in both columns when one candidate is entirely type.
+const useType = mode === '--type' || [a, b].some((p) => p.report.graphics.length === 0)
+for (const [n, proof] of [a, b].entries()) {
+  const { phone } = proof
+  const art = useType ? phone : proof.art
   const x = 12 + 372 * n
-  // At 120px, the illustration and its grayscale twin expose a weak silhouette.
+  // At 120px, check the color and grayscale versions side by side.
   for (let y = 0; y < small; y++)
     for (let u = 0; u < 120; u++) {
       const color = [0, 0, 0]

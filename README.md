@@ -2,11 +2,13 @@
 
 Turn a short brief into two original poster concepts, compare them at phone size, and keep the full-resolution PNG and editable source.
 
-| Drift | Continuum |
+| After hours | Drift |
 |:---:|:---:|
-| ![A luminous jellyfish rises through deep water.](gallery/drift.png) | ![A silver loop reflects copper light beneath a foil headline.](gallery/continuum.png) |
+| ![After and hours are separated by a long pause, interrupted by a small line in red.](gallery/type-only.png) | ![A luminous jellyfish rises through deep water.](gallery/drift.png) |
 
-[The skill](SKILL.md) gives a coding agent tools to draw the illustration and direct the composition. [Takumi](https://github.com/kane50613/takumi) renders local images and type. For *Drift*, hundreds of thousands of light samples form a translucent bell and trailing filaments. For *Continuum*, the outline of a loop controls the reflections on a curved surface. The title uses a separate texture inside editable letters. Both illustrations are [generated locally from code](scripts/editions.mjs).
+In *After hours*, the pause between two words makes room for a whispered invitation. The [entire poster](scripts/type-only.json) is four editable text blocks. In *Drift*, hundreds of thousands of light samples describe the translucent bell and trailing filaments of a jellyfish. [Takumi](https://github.com/kane50613/takumi) sets the lettering and composites the page in both cases.
+
+[The skill](SKILL.md) asks an agent to make a choice about what the viewer needs to see. A supplied photograph, a few words, a chart or a custom illustration can each carry a brief.
 
 ## Try it in one command
 
@@ -16,7 +18,7 @@ With Node.js 22 or 24 and npm, open a terminal in the downloaded folder and run
 node scripts/init.mjs demo --demo
 ```
 
-This creates a new folder, installs pinned dependencies there with npm lifecycle scripts disabled, and renders four examples. Open `graphic.png` inside `demo/drift`, `demo/continuum`, `demo/attention` or `demo/repair`. Choose an unused folder name for another run. The initial install needs registry access or a populated npm cache. Rendering uses local files and needs no API key.
+This creates a new folder, installs pinned dependencies there with npm lifecycle scripts disabled, and renders five examples. Open `graphic.png` inside `demo/type-only`, `demo/drift`, `demo/continuum`, `demo/attention` or `demo/repair`. Choose an unused folder name for another run. The initial install needs registry access or a populated npm cache. Rendering uses local files and needs no API key.
 
 ## Give it to an agent
 
@@ -30,7 +32,7 @@ A chat window that only reads links can help write the brief. The PNG requires a
 
 ## Make the message visible
 
-The [design guide](references/direction.md) asks the agent to sketch six ideas in words and eliminate any image that could imply the opposite of the brief. It develops two distinct concepts, then checks whether the intended action still reads when the words disappear.
+The [design guide](references/direction.md) starts an open brief by setting the words on a plain page. Try two different ways to read the message. Both can use only type. Add a picture when it contributes something specific, such as a detail the reader would otherwise miss.
 
 For original feed posters, use a custom brief with `"quality":"feed"` and the approved copy lock. Measure type before creating the finished artwork.
 
@@ -43,7 +45,7 @@ The first command prints the actual ink bounds without exporting a poster. The s
 
 ## Compare two ideas
 
-For an original brief the agent draws two concepts with the same approved text. Each run checks the words, margins, collisions and contrast against the actual artwork behind the letters. A texture with poor contrast fails the same check as a solid color.
+For an original brief the agent develops two concepts with the same approved text. Each run checks the words, margins, collisions and contrast against the actual artwork behind the letters. A texture with poor contrast fails the same check as a solid color.
 
 From the initialized project, compare two proof directories that share a canvas size and copy lock.
 
@@ -51,7 +53,17 @@ From the initialized project, compare two proof directories that share a canvas 
 node compare.mjs proof-a proof-b review.png
 ```
 
-The top row shows both illustrations with the type hidden, in color and grayscale at 120 pixels wide. Can you still see the idea? The lower row shows the finished posters at 360 pixels wide. Read the smallest detail there. The command flags mismatched locks, changed graphics and duplicate submissions. You or your agent make the creative choice.
+The top row shows a color and grayscale thumbnail of each concept at 120 pixels wide. When either design has no imagery, both thumbnails keep the type. When both use images, the thumbnails isolate the artwork. Append `--type` to keep the lettering visible on both. The lower row always shows the finished posters at 360 pixels wide. Read the smallest detail there. The command flags mismatched locks, changed graphics and duplicate submissions. You or your agent make the creative choice.
+
+## Use the actual shape of a word
+
+The optional stencil command exports one text group as white letters on a transparent canvas. It uses the same fitted glyphs and positions as the poster. Try it on the poetry example in the initialized folder.
+
+```sh
+node studio.mjs type-only.json --stencil type-only.lock.json 1 letters.png
+```
+
+The number selects a text block, counting from 1. Here it selects both lines of the title. A local script can read the alpha channel to make a cutout or extend a stroke. Keep the words editable in the brief and regenerate the mask if the type changes.
 
 ## Test against direct Takumi
 
@@ -64,6 +76,10 @@ Both tools work locally. No preference rating or visual quality multiplier is as
 
 ## Other approaches
 
+![A silver loop reflects copper light beneath a foil headline.](gallery/continuum.png)
+
+In *Continuum*, a [drawing script](scripts/editions.mjs) uses the shape of a curved surface to place reflections. A second texture sits inside the editable title.
+
 ![Attention is finite. A field of mouse pointers competes for a single red target.](gallery/attention.png)
 
 
@@ -71,15 +87,15 @@ Both tools work locally. No preference rating or visual quality multiplier is as
 
 A single valve and the curve of an inner tube identify the bike workshop. In the wide illustration, hundreds of pointers compete for one target.
 
-Both studies are generated by [this script](scripts/studies.mjs). They demonstrate a way to develop a visual idea. The agent should draw new artwork or use your assets for a new subject. These are fictional examples.
+The [second script](scripts/studies.mjs) generates these last two studies. All five examples are fictional. For a new subject, start from the new brief.
 
 ## Edit and reproduce a design
 
-After running the demo, edit `demo/studies/repair/brief.json` to change the layout or colors. The lock in the same folder holds the expected words. Update it only when the approved wording changes.
+After running the demo, edit `demo/type-only.json` to change the spacing, size or colors. The file `demo/type-only.lock.json` holds the expected words. Update it only when the approved wording changes.
 
 ```sh
 cd demo
-node studio.mjs studies/repair/brief.json my-poster studies/repair/lock.json
+node studio.mjs type-only.json my-poster type-only.lock.json
 npm test
 ```
 

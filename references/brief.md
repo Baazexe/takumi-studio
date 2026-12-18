@@ -12,6 +12,16 @@ Write JSON in the initialized project. Literal newlines inside JSON strings must
 
 The corresponding lock is `["One brief. Six prints.","A design system for AI agents."]`. The CLI compares the multiset of groups, converting each newline to one space. It checks duplicate counts and allows groups to move. Use exactly one group per field or text block, including optional labels. Verify reading order by sight. Locking does not read words inside an image.
 
+For a page built from type alone, see [the poetry reading example](../scripts/type-only.json) and its [copy lock](../scripts/type-only.lock.json). Use a custom layout with text blocks only. Adjust line breaks and `gap` together. The example uses two lines in one title block, so the lock still contains one phrase. From the initialized project you can measure it, export a mask of both title lines if needed, or render it directly.
+
+```sh
+node studio.mjs type-only.json --measure type-only.lock.json
+node studio.mjs type-only.json --stencil type-only.lock.json 1 letters.png
+node studio.mjs type-only.json reading type-only.lock.json
+```
+
+The optional stencil uses white lettering on a transparent canvas and skips all artwork. Count only text blocks, starting at 1. A stencil cannot establish contrast or replace the final PNG. See [the type guide](art.md) for uses and limits.
+
 ## Common fields
 
 - width and height are integers, 480–3000 px per side and 0.55–2.0 width/height. Defaults are 1080 and 1350. grain is 0–22, default 0. Use 0 for flat brand colors. seed is an integer from 0 through 2147483647, default 7. Keep it fixed except for intended variation.
@@ -37,7 +47,7 @@ Run `node studio.mjs a.json --measure lock.json` before rendering to inspect ink
 | bars | data is an ordered array of 2–6 objects like {"label":"Email","value":42}. unit is a shared suffix such as "%". Lock each label and formatted value separately. Use nonnegative decimals in the same units, with at least one positive. Supply decimal strings to preserve trailing zeros. The longest bar sets the scale. Keep a zero baseline. Above 1.36 width/height, both bars and steps move the title into a separate left column. Use custom for a fixed maximum, signed numbers or a different chart type. |
 | custom | Use blocks and common color, size, seed and grain options only. Set all words in text blocks. |
 
-Prefer your own local file. Legacy motifs are available for specific requests and old briefs. They include pleat (paper ring), wave (wire loops), vinyl (record), press (six projected sheets) and horizon (mountains). Use PNG, JPEG or self-contained SVG shapes in the same folder as the JSON. Give them simple filenames like mark.svg. Use trusted images up to 12 MB. Use viewBox and explicit SVG dimensions, inline attributes and paths. Avoid stylesheets, text, use, external references, scripts or embedded images. Keep text editable in the type layer. Images fit inside their boxes, preserving ratio. Visually confirm all assets are present.
+A custom page may contain only text. No image or art field is needed. For custom images prefer a suitable local file. Legacy motifs are available for specific requests and old briefs. They include pleat (paper ring), wave (wire loops), vinyl (record), press (six projected sheets) and horizon (mountains). Use PNG, JPEG or self-contained SVG shapes in the same folder as the JSON. Give them simple filenames like mark.svg. Use trusted images up to 12 MB. Use viewBox and explicit SVG dimensions, inline attributes and paths. Avoid stylesheets, text, use, external references, scripts or embedded images. Keep text editable in the type layer. Images fit inside their boxes, preserving ratio. Visually confirm all assets are present.
 
 ## Custom control
 
@@ -61,4 +71,4 @@ Start with 6% horizontal margins. Prefer a main title above 8% of width and supp
 
 Run `node studio.mjs proof-a/brief.json replay proof-a/lock.json` from the project. The output includes local artwork files. To recreate the same pixels keep the project version, lockfile, platform, Node version, seed and inputs fixed. Compare report hashes. A natural-language prompt alone cannot fix the model's choices. Run `npm test` in a fresh project to exercise the renderer and expected failures.
 
-The engine reserves graphic.png, phone.png and artwork-preview.png for its own outputs. Use different names for artwork and textures. The artwork preview omits all editable text and final grain. Compare two locked same-size proofs with `node compare.mjs proof-a proof-b review.png`. The command needs a fresh output path.
+The engine reserves graphic.png, phone.png and artwork-preview.png for its own outputs. Use different names for artwork and textures. The artwork preview omits all editable text and final grain. Compare two locked same-size proofs with `node compare.mjs proof-a proof-b review.png`. The command needs a fresh output path. When either layout has no image layer, both thumbnails retain the lettering. Append `--type` to keep it visible over imagery too.

@@ -133,7 +133,7 @@ const palettes = {
   plum: ['#341939', '#ffe9d9', '#ff9d75'],
   marine: ['#0f3198', '#fff9ea', '#ffb532'],
 }
-async function render(b, dir, lock, measureOnly = false) {
+async function render(b, dir, lock, measureOnly = false, stencilGroup = undefined) {
   keys(
     b,
     'layout width height palette paper ink accent seed grain title face kicker tag note footer credit art items data unit blocks quality',
@@ -166,6 +166,7 @@ async function render(b, dir, lock, measureOnly = false) {
   const tone = (c) => color(has(colors, c) ? colors[c] : c)
   const bg = [],
     fg = [],
+    groups = [],
     boxes = [],
     graphics = [],
     copy = []
@@ -334,6 +335,7 @@ async function render(b, dir, lock, measureOnly = false) {
         )
       }
       boxes.push({ text: t, face, size, fill, tracking, texture, x: l, y: u, w: q.w, h: q.h })
+      groups.push(copy.length)
       fg.push(type(t, face, size, fill, l - q.left, u - q.top, tracking))
     })
     return { top, bottom: top + z.ih, size }
@@ -646,6 +648,20 @@ async function render(b, dir, lock, measureOnly = false) {
       'No dominant line reaches 24 px of ink at phone size',
     )
   }
+  if (stencilGroup !== undefined) {
+    assert(layout === 'custom' && Array.isArray(lock), 'Stencils need a custom brief and a copy lock')
+    assert(
+      Number.isInteger(stencilGroup) && stencilGroup >= 1 && stencilGroup <= copy.length,
+      'Select a text group from 1 to ' + copy.length,
+    )
+    const glyphs = fg.filter((_, idx) => groups[idx] === stencilGroup)
+    const data = await raw(
+      W,
+      H,
+      glyphs.map((v) => ({ ...v, style: { ...v.style, color: '#ffffff' } })),
+    )
+    return PNG.sync.write({ width: W, height: H, data })
+  }
   if (measureOnly) {
     return {
       width: W,
@@ -843,11 +859,22 @@ function preview(data, w, h) {
 }
 async function main() {
   const [input, out, lockFile, ...extra] = process.argv.slice(2)
-  assert(!extra.length, 'Expected brief, output directory and optional lock file')
+  const stencil = out === '--stencil'
+  assert(
+    stencil ? extra.length === 2 && lockFile && /\.png$/i.test(extra[1]) : !extra.length,
+    'Usage: node studio.mjs brief.json --stencil lock.json 1 title-mask.png or node studio.mjs brief.json fresh-directory [lock.json]',
+  )
   assert(input && out, 'Usage: node studio.mjs brief.json fresh-directory')
-  assert(!fs.existsSync(out), 'Choose an unused output directory')
+  if (!stencil && out !== '--measure')
+    assert(!fs.existsSync(out), 'Choose an unused output directory')
   const brief = JSON.parse(fs.readFileSync(input, 'utf8'))
   const lock = lockFile === undefined ? undefined : JSON.parse(fs.readFileSync(lockFile, 'utf8'))
+  if (stencil) {
+    const [index, path] = extra
+    const image = await render(brief, dirname(resolve(input)), lock, true, Number(index))
+    fs.writeFileSync(path, image, { flag: 'wx' })
+    return
+  }
   if (out === '--measure') {
     const result = await render(brief, dirname(resolve(input)), lock, true)
     console.log(JSON.stringify(result, null, 2))

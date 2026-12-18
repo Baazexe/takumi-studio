@@ -1,0 +1,45 @@
+{
+  "layout": "custom",
+  "quality": "feed",
+  "width": 1080,
+  "height": 1350,
+  "paper": "#F1EBDC",
+  "ink": "#231F23",
+  "accent": "#AC291B",
+  "blocks": [
+    {
+      "text": "After\nhours",
+      "face": "italic",
+      "tracking": -0.017,
+      "cap": 384,
+      "gap": 0.97,
+      "box": [60, 60, 960, 1078],
+      "valign": "top"
+    },
+    {
+      "text": "Poetry at midnight",
+      "face": "grotesk",
+      "tracking": -0.012,
+      "cap": 53,
+      "box": [160, 576, 815, 80],
+      "align": "right",
+      "fill": "accent"
+    },
+    {
+      "text": "18 November",
+      "face": "grotesk",
+      "cap": 46,
+      "tracking": -0.012,
+      "box": [162, 1177, 813, 56],
+      "align": "right"
+    },
+    {
+      "text": "Room Six",
+      "face": "grotesk",
+      "cap": 46,
+      "tracking": -0.012,
+      "box": [162, 1234, 813, 56],
+      "align": "right"
+    }
+  ]
+}

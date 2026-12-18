@@ -1,5 +1,6 @@
 import { pack, count as countVotes } from './ballot.mjs'
 import { recognize, phone } from './readback.mjs'
+import pngjs from 'pngjs'
 import { Plate } from './plates.mjs'
 import fs from 'node:fs'
 import { spawnSync } from 'node:child_process'
@@ -115,10 +116,10 @@ try {
   run('repeat', examples.print, null, lock)
   assert(png('repeat').equals(png('print')), 'Repeat render drift')
   const compare = fileURLToPath(new URL('compare.mjs', import.meta.url))
-  const review = (first, second, output) =>
+  const review = (first, second, output, ...options) =>
     spawnSync(
       process.execPath,
-      [compare, join(root, first), join(root, second), join(root, output + '.png')],
+      [compare, join(root, first), join(root, second), join(root, output + '.png'), ...options],
       { encoding: 'utf8' },
     )
   const identical = review('print', 'repeat', 'same')
@@ -132,6 +133,17 @@ try {
   assert.equal(pair.status, 0, pair.stderr)
   assert.equal(fs.readFileSync(join(root, 'pair.png')).readUInt32BE(16), 756)
   console.log('ok', ++count, 'review-sheet')
+  const thumb = (name) => {
+    const img = pngjs.PNG.sync.read(fs.readFileSync(join(root, name + '.png')))
+    const colors = new Set()
+    for (let y = 12; y < 162; y++)
+      for (let x = 66; x < 186; x++) colors.add(img.data.readUInt32BE((y * img.width + x) * 4))
+    return colors
+  }
+  const withType = review('print', 'alternate-ink', 'with-type', '--type')
+  assert.equal(withType.status, 0, withType.stderr)
+  assert.notDeepEqual(thumb('pair'), thumb('with-type'))
+  console.log('ok', ++count, 'preview-type-over-art')
   const { custom, print, data } = examples
   run('wide-bars', { ...data, width: 1200, height: 630 })
   run('wide-list', { ...examples.tips, width: 1200, height: 630 })
@@ -195,6 +207,62 @@ try {
   const liveReport = JSON.parse(fs.readFileSync(join(liveProof, 'report.json')))
   assert.equal(liveReport.quality, 'feed')
   assert(liveReport.boxes.every((v) => v.phoneInkHeight >= 9 && v.phoneStrongFraction >= 0.2))
+  run('feed-second', { ...live, ink: '#c7ddfb' }, null, exact)
+  const small = review('feed', 'feed-second', 'type-thumbnail')
+  assert.equal(small.status, 0, small.stderr)
+  assert(thumb('type-thumbnail').size > 10, 'Pure type disappeared at thumbnail size')
+  console.log('ok', ++count, 'preview-type-only')
+  const typeExample = (name) => JSON.parse(fs.readFileSync(new URL(name, import.meta.url)))
+  const typeProof = run(
+    'type-only',
+    typeExample('type-only.json'),
+    null,
+    typeExample('type-only.lock.json'),
+  )
+  const report = JSON.parse(fs.readFileSync(join(typeProof, 'report.json')))
+  assert.equal(report.graphics.length, 0)
+  const stencil = (group, name) =>
+    spawnSync(
+      process.execPath,
+      [
+        runner,
+        join(typeProof, 'brief.json'),
+        '--stencil',
+        join(typeProof, 'lock.json'),
+        String(group),
+        join(root, name + '.png'),
+      ],
+      { encoding: 'utf8' },
+    )
+  const madeMask = stencil(1, 'letters')
+  assert.equal(madeMask.status, 0, madeMask.stderr)
+  const maskPath = join(root, 'letters.png')
+  const bytes = fs.readFileSync(maskPath)
+  const mask = pngjs.PNG.sync.read(bytes)
+  assert.deepEqual([mask.width, mask.height], [report.width, report.height])
+  const lines = report.boxes.slice(0, 2)
+  const hits = [0, 0]
+  for (let y = 0; y < mask.height; y++)
+    for (let x = 0; x < mask.width; x++) {
+      const i = (y * mask.width + x) * 4
+      if (mask.data[i + 3] < 128) continue
+      const line = lines.findIndex((b) => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h)
+      assert(line >= 0, 'Mask escaped the two title lines')
+      assert.equal(mask.data[i], 255)
+      hits[line]++
+    }
+  assert(
+    hits.every((n) => n > 1000),
+    'The mask must contain both lines',
+  )
+  console.log('ok', ++count, 'stencil-multiline')
+  for (const bad of [0, 1.5, 'unknown', 5]) {
+    assert.match(stencil(bad, 'invalid-mask').stderr, /Select a text group/)
+    assert(!fs.existsSync(join(root, 'invalid-mask.png')))
+  }
+  assert.match(stencil(2, 'letters').stderr, /EEXIST/)
+  assert.deepEqual(fs.readFileSync(maskPath), bytes)
+  console.log('ok', ++count, 'stencil-guardrails')
   run('feed-missing-lock', live, /requires a copy lock/)
   run('feed-order', live, /copy lock order/, [...exact].reverse())
   run(

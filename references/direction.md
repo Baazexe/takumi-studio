@@ -1,26 +1,36 @@
-# A poster should make a claim
+# Decide what deserves to be seen
 
-Use this process for open creative briefs. Follow specific user art direction first. Keep the deliverable concise.
+Start with the words, audience, venue and any real assets. A poster can be complete with letters and space. When an existing photograph, a document or a chart carries the point, give it room. Draw only when the drawing makes a specific contribution.
 
-## Decide what must be visible
+## Read the brief like an editor
 
-Identify the actor, the action and what changes. If the image says only what the topic is, the concept is still unfinished. Name the specific visible evidence of the change. A contrast between two unrelated views often leaves the actual cause unexplained. A strong image lets someone point to the exact place where the change happens.
+- Identify the one thing a person needs to notice first. It might be an uncomfortable gap, the price, the subject's face, the title or a single word within a title. Find the second thing they should notice. Give the two different visual weights.
+- Notice what the audience already knows. A picture of the noun in the headline often adds no information. Keep a picture if it supplies evidence, an emotion, a contradiction, a sense of scale or an experience that the words cannot carry alone.
+- Anchor aesthetic choices to actual references if provided. Describe concrete relationships such as headline width relative to the page, crop, density, contrast, letter spacing and the largest unoccupied area. Preserve the relevant relationship in a new composition. Respect the user's exclusions and avoid tracing another designer's composition.
+- Treat the user's rejected work as design evidence. List the recurring choices that made those pieces feel interchangeable. Change the governing idea first. Replacing the palette on the same layout rarely addresses a rejection.
 
-Sketch six different ideas in words before spending a render. Vary scale, the point of view and what plays the leading role. Include at least one idea that uses the shape of absent material as the subject, one with a physical trace of a past action, and one where two things unexpectedly share a contour. Discard familiar stock responses to the topic. A small human next to an oversized symbol, a wide scenic backdrop, a centered icon, a decorative border and a generic gradient are common first thoughts. Use one only when it does something specific the alternatives cannot.
+## Choose the medium before the imagery
 
-Apply these tests before committing to either design.
+| What carries the message | Start here | What to test |
+| --- | --- | --- |
+| A memorable phrase, performance, announcement or invitation | Typeset only the approved copy on a flat field. Use one family if it can do the job. | Does the placement make us read the phrase with the right rhythm? |
+| A person, location, product or reported event | Use relevant, authorized photography, a scan or a source fragment. Decide the crop first. | Does the chosen detail reveal something specific? Preserve context and any required credit. |
+| A comparison, process or change over time | Compose the actual values, units, sequence or document. | Does someone see the relationship without a caption explaining the chart? |
+| An idea that depends on a spatial contradiction or an unphotographable event | Consider a single authored visual, a cutout, a physical print process or illustration. | Would removing it lose an essential part of the idea? Could the image imply the opposite? |
 
-1. **Cause.** If someone saw this without words, what would they think produced the change? If the apparent cause might benefit what it should damage, or destroy what it should protect, discard it. A clever contradiction needs its own visual explanation.
-2. **Evidence.** What exactly can a viewer point to? Protect the crucial detail. Make it readable in a 120-pixel-wide sketch. If it would be a speck, change scale.
-3. **Specificity.** Could someone reuse this illustration unchanged for the opposite message or three unrelated campaigns? If so, change the interaction between the subjects.
-4. **Craft.** What will reward looking at the original size? Study one real object closely. Get its attachment, count, joint, material, silhouette or construction right. One telling detail is worth a hundred random marks.
+These are starting points. Preserve the user's medium when specified. If a photo is essential and missing, ask for it. If optional, try a direction that works without it. Never invent documentary evidence.
 
-## Execute two independent directions
+## Make two decisions that lead to different pages
 
-Give each design one striking, instantly readable shape. Use dramatically different views, palettes and type systems. Aim for one image with a single physical impossibility rendered with convincing materials, and one spare editorial graphic that expresses the same relationship through cutouts, shared edges, cropping or an optical discovery. Adapt both to the supplied brief. A close crop can show a human consequence without drawing a whole person. Avoid adding an extra symbol to explain a weak metaphor.
+For an unconstrained brief, one candidate should usually need no representational imagery. Try the words alone first. A second direction must change how someone encounters the message. For example, a quiet single line surrounded by an uncomfortable amount of empty space and a tight page in which the words run almost edge to edge ask the reader to move at different speeds. They can both be type-only.
 
-Design type and image together. Choose an edge, opening or line of force in the picture for the type to follow. Try an unexpected but readable position for the title. Reserve the most generous space for the idea. Give secondary copy one alignment system, check optical spacing in every title, and use precise short lines. Avoid the default of a decorative center image sandwiched between an interchangeable masthead and footer. Typography-only work should make the argument through actual relationships in the letterforms or spacing.
+- Give the page an organizing principle. Try a line of type spanning the measure, two incompatible scales, a crop that withholds the subject, or a conspicuous absence. Choose one. Make the title, small details and margins respond to it.
+- Choose the actual letters, not a font category. Inspect the title in two faces during measurement. Look at the shapes of the first and last letters, counters, descenders and word spaces. Give a curved or slanted edge a small optical adjustment when needed. Avoid dragging every font to its tightest tracking.
+- Resolve the small print. Align dates, venue and description with a meaningful edge. Make the gap between related items smaller than the gap between groups. A separate footer bar, a logo substitute or an extra divider needs a reason.
+- Keep any material treatment accountable. A scan line can express movement. A physical fold can conceal information. Film grain, halftones and glow do not grant a page character by themselves. Never add a process just to demonstrate the tool.
 
-## Review the printed evidence
+## Edit before choosing
 
-Inspect the art-only previews first. Describe each pictured action literally without supplying the intended interpretation. Identify the easiest mistaken reading of each image. An attractive but inverted interpretation disqualifies that version. Between two valid designs choose the one with the clearest visible cause, then the strongest specific detail at small size. Confirm all copy at 360 px and character spacing at full size. Use the revision to fix the biggest identified weakness first. Keep a short review.md with the visible evidence, the ambiguity or failure you saw, the decision and the attempt history. Preserve both drafts. Never award a numerical taste score.
+Look at both finished thumbnails. Where does your eye land, and where does it go next? If the first two reads are the same in both proposals, reconsider the second. Check what is lost when you take away the picture, the accent or the decorative treatment. Keep the simpler version if the meaning survives. If both feel generic, say so and change direction while the render budget allows. There is no duty to call a weak design good.
+
+Judge the work by the medium. Read typography in place. Verify photos against their source. Trace quantitative marks to the data. For an illustration, inspect the text-free version to see whether it supports or undermines the words. Save a short rationale and attempt history for a requested comparison. Keep ordinary delivery focused on the work.
