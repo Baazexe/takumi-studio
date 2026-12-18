@@ -1,3 +1,5 @@
+import { pack, count as countVotes } from './ballot.mjs'
+import { recognize, phone } from './readback.mjs'
 import { Plate } from './plates.mjs'
 import fs from 'node:fs'
 import { spawnSync } from 'node:child_process'
@@ -176,6 +178,108 @@ try {
   )
   run('no-arbitrary-art', { ...print, art: undefined }, /intentional art/)
   run('remote', { ...print, art: 'https://example.org/art.svg' }, /local image/)
+  const live = {
+    layout: 'custom',
+    quality: 'feed',
+    width: 1080,
+    height: 1350,
+    paper: '#14141b',
+    ink: '#fff0ed',
+    blocks: [
+      { text: 'Undertow', box: [60, 98, 960, 305], face: 'poster', cap: 216 },
+      { text: 'Ocean research', box: [65, 440, 865, 88], face: 'medium', cap: 54 },
+    ],
+  }
+  const exact = ['Undertow', 'Ocean research']
+  const liveProof = run('feed', live, null, exact)
+  const liveReport = JSON.parse(fs.readFileSync(join(liveProof, 'report.json')))
+  assert.equal(liveReport.quality, 'feed')
+  assert(liveReport.boxes.every((v) => v.phoneInkHeight >= 9 && v.phoneStrongFraction >= 0.2))
+  run('feed-missing-lock', live, /requires a copy lock/)
+  run('feed-order', live, /copy lock order/, [...exact].reverse())
+  run(
+    'feed-light-headline',
+    { ...live, blocks: [{ ...live.blocks[0], fill: '#737373' }, live.blocks[1]] },
+    /Contrast/,
+    exact,
+  )
+  run(
+    'feed-hierarchy',
+    { ...live, blocks: live.blocks.map((v) => ({ ...v, cap: 50 })) },
+    /dominant line/,
+    exact,
+  )
+  run(
+    'feed-fineprint',
+    { ...live, blocks: [live.blocks[0], { ...live.blocks[1], cap: 26 }] },
+    /Too dense/,
+    exact,
+  )
+  const dummySource = join(root, 'draft.json')
+  fs.writeFileSync(
+    dummySource,
+    JSON.stringify({
+      ...live,
+      blocks: [{ art: 'missing.png', box: [0, 0, 1080, 1350] }, ...live.blocks],
+    }),
+  )
+  const measurement = spawnSync(
+    process.execPath,
+    [runner, dummySource, '--measure', join(liveProof, 'lock.json')],
+    { encoding: 'utf8', cwd: root },
+  )
+  assert.equal(measurement.status, 0, measurement.stderr)
+  assert.deepEqual(
+    JSON.parse(measurement.stdout).lines.map((q) => q.phoneInkHeight),
+    liveReport.boxes.map((v) => v.phoneInkHeight),
+  )
+  assert(!fs.existsSync(join(root, '--measure')))
+  console.log('ok', ++count, 'measure-in-advance')
+  const pairManifest = join(root, 'pairs.json')
+  fs.writeFileSync(
+    pairManifest,
+    JSON.stringify([
+      {
+        brief: 'Read </script><i>this</i>',
+        direct: 'print/graphic.png',
+        studio: 'alternate-ink/graphic.png',
+      },
+    ]),
+  )
+  const key = pack(pairManifest, join(root, 'blind'))
+  const html = fs.readFileSync(join(root, 'blind', 'Poster-Study.html'), 'utf8')
+  assert(!html.includes('</script><i>'))
+  assert(!html.includes('alternate-ink'))
+  assert(!html.includes('"studio"'))
+  assert(!html.includes('"direct"'))
+  const row = key.rounds[0]
+  const response = {
+    batch: key.batch,
+    round: row.id,
+    token: '0'.repeat(32),
+    order: row.answers.map((v) => v.id).reverse(),
+    selection: row.answers[1].id,
+  }
+  const tie = { ...response, token: '1'.repeat(32), selection: 'tie' }
+  assert.deepEqual(countVotes(key, [response, tie]).totals, { direct: 0, studio: 1, tie: 1 })
+  assert.throws(() => countVotes(key, [response, response]), /Duplicate/)
+  assert.throws(() => countVotes(key, [{ ...response, batch: 'unknown' }]), /Wrong study/)
+  assert.throws(() => countVotes(key, [{ ...response, selection: 'invalid' }]), /Unknown choice/)
+  console.log('ok', ++count, 'offline-ballot')
+  assert.deepEqual(
+    recognize(['This', 'This', 'Blue moon', 'Three'], ['this!', 'BLUE, Moon. This!']),
+    [true, false, true, false],
+  )
+  assert.deepEqual(recognize(['car', '7 PM'], ['scarf', '7 pm']), [false, true])
+  const probe = phone({ width: 480, height: 480, data: Buffer.alloc(480 * 480 * 4, 255) }, 360)
+  assert.equal(probe.width, 720)
+  assert(probe.data.every((v) => v === 255))
+  console.log('ok', ++count, 'readback-matching')
+  fs.copyFileSync(join(root, 'alternate-ink', 'phone.png'), join(root, 'print', 'phone.png'))
+  const changed = review('print', 'alternate-ink', 'swapped')
+  assert.match(changed.stderr, /Phone proof changed/)
+  assert(!fs.existsSync(join(root, 'swapped.png')))
+  console.log('ok', ++count, 'detect-preview-swap')
   console.log(count + ' cases passed, including identical PNG bytes on repeat.')
 } finally {
   fs.rmSync(root, { force: true, recursive: true })

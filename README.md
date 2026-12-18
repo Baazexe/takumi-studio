@@ -28,6 +28,19 @@ This creates a new folder, installs pinned dependencies there with npm lifecycle
 
 A chat window that only reads links can help write the brief. The PNG requires a machine that can execute the renderer. If you already use Takumi, keep this project separate from your app. The skill pins its own compatible version.
 
+## Make the message visible
+
+The [design guide](references/direction.md) asks the agent to sketch six ideas in words and eliminate any image that could imply the opposite of the brief. It develops two distinct concepts, then checks whether the intended action still reads when the words disappear.
+
+For original feed posters, use a custom brief with `"quality":"feed"` and the approved copy lock. Measure type before creating the finished artwork.
+
+```sh
+node studio.mjs a.json --measure lock.json
+node studio.mjs a.json proof-a lock.json
+```
+
+The first command prints the actual ink bounds without exporting a poster. The second renders the PNG. Feed mode checks copy order, a minimum 9 px of visible ink per line at phone size, a headline of at least 24 px, a 4.5 to 1 contrast floor and enough surviving strokes after downsampling. Existing briefs can still run in standard mode.
+
 ## Compare two ideas
 
 For an original brief the agent draws two concepts with the same approved text. Each run checks the words, margins, collisions and contrast against the actual artwork behind the letters. A texture with poor contrast fails the same check as a solid color.
@@ -39,6 +52,15 @@ node compare.mjs proof-a proof-b review.png
 ```
 
 The top row shows both illustrations with the type hidden, in color and grayscale at 120 pixels wide. Can you still see the idea? The lower row shows the finished posters at 360 pixels wide. Read the smallest detail there. The command flags mismatched locks, changed graphics and duplicate submissions. You or your agent make the creative choice.
+
+## Test against direct Takumi
+
+Run the same prompt in separate sessions. Give both agents the same fonts and attempt budget. Keep each selected final, even when its alternative looks more interesting. The [experiment guide](references/experiment.md) includes two independent checks.
+
+- `readback.mjs` measures how often English text can be recovered from the finished posters at three display sizes. This optional check uses a local Tesseract installation.
+- `ballot.mjs` builds an offline randomized ballot for human preference. It creates a separate answer key and counts returned responses, including ties.
+
+Both tools work locally. No preference rating or visual quality multiplier is assumed.
 
 ## Other approaches
 

@@ -26,9 +26,13 @@ npm ci --ignore-scripts --no-audit --no-fund
 
 Reuse that project across revisions. No global install, paid model API, hosted service, or browser is needed for the renderer. The first install needs access to npm or a populated cache. If native loading fails, check the platform and ensure optional packages are enabled. Try npm ci --include=optional --ignore-scripts --no-audit --no-fund. Be honest about any execution blocker. Do not install dependencies inside the skill or overwrite the user's own package files.
 
-Read [the brief format](references/brief.md), [art direction](references/art.md) and [drawing tools](references/plates.md) before writing JSON. For worked examples inspect `editions.mjs` for light and materials or `studies.mjs` for vector illustration. Run `node editions.mjs editions` or `node studies.mjs samples` in the initialized project to generate their art and briefs. The older examples.json fixtures exercise the layout engine. Do not pick a fixture and swap its text for a new brief. Use references/experiment.md for comparisons or public benchmark claims.
+Read [the brief format](references/brief.md), [art direction](references/art.md) and [drawing tools](references/plates.md) before writing JSON. For worked examples inspect `editions.mjs` for light and materials or `studies.mjs` for vector illustration. Run `node editions.mjs editions` or `node studies.mjs samples` in the initialized project to generate their art and briefs. The older examples.json fixtures exercise the layout engine. Do not pick a fixture and swap its text for a new brief. Use [the experiment guide](references/experiment.md) for comparisons, independent readback, anonymous ballots or public benchmark claims. Distinguish a target from a measured result. Never turn a text error count into a quality multiplier.
 
 ## 3. Make distinct candidates and inspect
+
+For posters and open creative briefs **read [the concept selection guide](references/direction.md) before choosing imagery**. Explore six possibilities in words. Drop any that could illustrate the reverse claim. Build two genuinely different survivors. Respect the user’s render budget. Avoid repeated motifs from the supplied examples.
+
+For an original creative feed poster use `"layout":"custom","quality":"feed"` with a separate lock. Use the approved standard mode for a replay, an explicitly constrained brand layout or other formats. In feed mode use text blocks in lock order, a clear headline with at least 24 px of actual letter height at 360 px, and at least 9 px of ink for every line. Aim for a 45–56 px supporting font on a 1080-wide canvas and at least 5:1 contrast. Check the measured boxes against the image before export. Keep text clear of bright or busy details.
 
 For new creative work use two different visual ideas, keeping all words and required constraints fixed. For a strict layout, approved series, replay, or explicitly one-shot benchmark, preserve the requested trial count and style.
 
@@ -45,17 +49,19 @@ Never reach reflexively for a stock template, clip-art symbol, stack of unrelate
 - Write a separate brief per candidate. Keep the copy lock unchanged. Run each in the project with a fresh output name.
 
 ```sh
+node studio.mjs a.json --measure lock.json
+node studio.mjs b.json --measure lock.json
 node studio.mjs a.json proof-a lock.json
 node studio.mjs b.json proof-b lock.json
 ```
 
-Check exit status. Repair every rejection at its source. Never reduce QA thresholds, drop required words, or bypass the renderer to hide a layout error. If overfull, rebreak at phrase boundaries, redistribute space, use a narrower face, or split into slides when permitted. Check the resulting report.json against the source. It records ink bounds, input strings, the pre-grain contrast at glyphs, dimensions and output hash. This is a layout check, not OCR or factual verification.
+The two measurement calls check only layout and copy. They print dimensions without exporting a candidate. Check exit status. Repair every rejection at its source. Never reduce QA thresholds, drop required words, or bypass the renderer to hide a layout error. If overfull, rebreak at phrase boundaries, redistribute space, use a narrower face, or split into slides when permitted. Check the resulting report.json against the source. It records ink bounds, input strings, the pre-grain contrast at glyphs, dimensions and output hash. This is a layout check, not OCR or factual verification.
 
 ## 4. Apply the release test
 
-For two distinct same-size proofs using the same lock, run `node compare.mjs proof-a proof-b review.png`. Open review.png. Start with the small pictures at the top, where the lettering is hidden. Each picture has a grayscale twin. Look for a recognizable subject, a focal point and the one detail that communicates the idea. For an illustration, if the core symbol disappears at that size, enlarge it or simplify the surroundings when the budget allows. Judge type-led work from the finished designs in the lower row. For a purely typographic layout the top row can be blank.
+First view artwork-preview.png for each candidate without the text. Record what can actually be seen and what might be misread. For two distinct same-size proofs using the same lock, run `node compare.mjs proof-a proof-b review.png`. Open review.png. Start with the small pictures at the top, where the lettering is hidden. Each picture has a grayscale twin. Look for a recognizable subject, a focal point and the one detail that communicates the idea. For an illustration, if the core symbol disappears at that size, enlarge it or simplify the surroundings when the budget allows. Judge type-led work from the finished designs in the lower row. For a purely typographic layout the top row can be blank.
 
-Read the pictures in reverse. Could the metaphor accidentally mean the opposite of the brief? If both communicate clearly, prefer the one whose central idea is hardest to reuse for another topic. Do not let fine rendering outweigh a more original, legible idea. Keep the alternative available for review.
+Reject an illustration whose most natural reading contradicts the brief, even if it is technically spectacular. Confirm that a reader can point to the visible evidence for the intended message. If both communicate clearly, prefer the one whose central idea is hardest to reuse for another topic. Do not let fine rendering outweigh a more original, legible idea. Keep the alternative available for review.
 
 Open each phone.png at 360 px wide with an image viewer. Read it in one glance. Then open the leading graphic.png at full size. If the viewer is unavailable say that the visual check remains incomplete. Do not claim a preview you did not see.
 

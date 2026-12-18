@@ -8,6 +8,8 @@ for (const name of [
   'package-lock.json',
   'studio.mjs',
   'compare.mjs',
+  'readback.mjs',
+  'ballot.mjs',
   'art.mjs',
   'plates.mjs',
   'editions.mjs',

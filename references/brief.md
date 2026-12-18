@@ -20,6 +20,12 @@ The corresponding lock is `["One brief. Six prints.","A design system for AI age
 - The CLI rejects unknown fields. Omit unused fields. Keep groups under 480 characters, lines under 150, six lines or fewer. No double spaces. Never use leading/trailing spaces to align text.
 - On presets supply title. Optional kicker and tag appear above it, note is secondary copy, footer and credit sit at bottom left and right. Omit footer and credit for vista. Optional fields are real content, never excuses to invent text.
 
+## Feed poster checks
+
+Add `"quality":"feed"` to a custom layout and provide a nonempty lock. Put text blocks in that exact order. A feed poster needs font sizes at least 3.7% of canvas width and measured line ink at least 9 pixels high when viewed at 360 pixels wide. One line must reach 24 pixels of visible height. Contrast must reach 4.5 for all measured lettering, including headlines. Use 46 px or more for body type on a 1080-wide canvas. Leave enough room for the fitted size.
+
+Run `node studio.mjs a.json --measure lock.json` before rendering to inspect ink coordinates and phone-size heights. This only measures copy and layout. It deliberately skips art and texture loading. Save art files before the real export. Check report.json for the 360 px proof results. Each text line needs at least four visibly strong pixels, and 20% of pixels changed by at least 1.3:1 must reach a 3:1 difference from the corresponding art-only thumbnail. This checks loss of strokes after resizing. These are project thresholds. Read the proof yourself for meaning, odd spacing, missing details and optical weight.
+
 ## Choose by story
 
 | layout | Fields and behavior |
@@ -49,7 +55,7 @@ All boxes are [left,top,width,height] in final pixels. Paint shapes and art in a
 }
 ```
 
-Start with 6% horizontal margins. Prefer a main title above 8% of width and supporting text above 3.3%. Leave at least 2% between unrelated elements. Aim for 4.5 or better contrast. Hard checks use 3 for large type and 4.5 for other text, before grain. Keep captions readable even if a lower value passes.
+Start with 6% horizontal margins. Prefer a main title above 8% of width and supporting text above 3.3%. Leave at least 2% between unrelated elements. Aim for 4.5 or better contrast. Standard mode checks 3 for large type and 4.5 for other text before grain. Feed mode checks at least 4.5 for every line. Keep captions readable even if a lower value passes.
 
 ## Reproduce
 

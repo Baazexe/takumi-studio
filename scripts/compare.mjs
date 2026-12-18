@@ -22,8 +22,27 @@ function inspect(dir) {
     'Graphic changed after review',
   )
   const full = PNG.sync.read(bytes)
-  const art = PNG.sync.read(read('artwork-preview.png')),
-    phone = PNG.sync.read(read('phone.png'))
+  const proof = read('phone.png'),
+    plate = read('artwork-preview.png')
+  if (report.previews) {
+    assert.equal(
+      createHash('sha256').update(proof).digest('hex'),
+      report.previews.phone,
+      'Phone proof changed after render',
+    )
+    assert.equal(
+      createHash('sha256').update(plate).digest('hex'),
+      report.previews.art,
+      'Art proof changed after render',
+    )
+  }
+  assert.deepEqual(
+    lock.map((t) => t.replaceAll('\n', ' ')).sort(),
+    [...report.copy].sort(),
+    'Lock changed after render',
+  )
+  const art = PNG.sync.read(plate),
+    phone = PNG.sync.read(proof)
   assert.equal(full.width, report.width)
   assert.equal(full.height, report.height)
   for (const p of [art, phone]) {

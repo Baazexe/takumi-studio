@@ -133,10 +133,10 @@ const palettes = {
   plum: ['#341939', '#ffe9d9', '#ff9d75'],
   marine: ['#0f3198', '#fff9ea', '#ffb532'],
 }
-async function render(b, dir, lock) {
+async function render(b, dir, lock, measureOnly = false) {
   keys(
     b,
-    'layout width height palette paper ink accent seed grain title face kicker tag note footer credit art items data unit blocks',
+    'layout width height palette paper ink accent seed grain title face kicker tag note footer credit art items data unit blocks quality',
   )
   const { layout, width: W = 1080, height: H = 1350, seed = 7, palette = 'carbon', grain = 0 } = b
   assert(
@@ -172,7 +172,13 @@ async function render(b, dir, lock) {
   const scale = W / 1080,
     m = round(W * 0.059),
     cw = W - 2 * m
-  const textMin = ceil(W * 0.022),
+  const feed = b.quality === 'feed'
+  assert(
+    b.quality === undefined || (feed && layout === 'custom'),
+    'Use quality "feed" with a custom layout',
+  )
+  if (feed) assert(Array.isArray(lock) && lock.length, 'Feed quality requires a copy lock')
+  const textMin = ceil(W * (feed ? 0.037 : 0.022)),
     safe = round(0.037 * min(W, H))
   const box = (x, y, w, h) => [x, y, w, h].map(round)
   function shape(x, y, w, h, fill) {
@@ -207,6 +213,7 @@ async function render(b, dir, lock) {
         y + h <= H + 1,
       'Art must fit the canvas',
     )
+    if (measureOnly) return
     let format = 'svg+xml',
       data
     if (typeof kind === 'string' && ['pleat', 'press', 'horizon', 'wave', 'vinyl'].includes(kind)) {
@@ -359,7 +366,7 @@ async function render(b, dir, lock) {
     'Choose poster, cover, vista, steps, bars or custom',
   )
   if (layout === 'custom') {
-    keys(b, 'layout width height palette paper ink accent seed grain blocks')
+    keys(b, 'layout width height palette paper ink accent seed grain blocks quality')
     assert(Array.isArray(b.blocks) && b.blocks.length > 0 && b.blocks.length <= 48, 'Use 1–48 blocks')
     for (const v of b.blocks) {
       assert(
@@ -622,6 +629,31 @@ async function render(b, dir, lock) {
     }
     assert(!remaining.length, 'Unexpected copy: ' + remaining.join(' | '))
   }
+  if (feed) {
+    const copyOrder = lock.map((t) => t.replaceAll('\n', ' '))
+    assert(
+      copy.every((t, i) => t === copyOrder[i]),
+      'Put text blocks in copy lock order',
+    )
+    for (const q of boxes) {
+      assert(
+        q.h * 360 >= 9 * W,
+        'Under 9 px of ink at phone size for "' + q.text + '". Increase cap or box height.',
+      )
+    }
+    assert(
+      boxes.some((q) => q.h * 360 >= 24 * W),
+      'No dominant line reaches 24 px of ink at phone size',
+    )
+  }
+  if (measureOnly) {
+    return {
+      width: W,
+      height: H,
+      copy,
+      lines: boxes.map((q) => ({ ...q, phoneInkHeight: +((q.h * 360) / W).toFixed(2) })),
+    }
+  }
   const base = await raw(W, H, bg, paper)
   const composite = await raw(W, H, [...bg, ...fg], paper)
   const mask = await raw(
@@ -709,7 +741,7 @@ async function render(b, dir, lock) {
           )
         }
       }
-    const required = b.size >= 0.046 * W ? 3 : 4.5
+    const required = !feed && b.size >= 0.046 * W ? 3 : 4.5
     assert(visible >= b.w * b.h * 0.025, 'Missing or obscured text ' + b.text)
     assert(
       worst >= required,
@@ -723,6 +755,38 @@ async function render(b, dir, lock) {
     )
     b.contrast = +worst.toFixed(2)
   }
+  const thumb = preview(composite, W, H)
+  const artThumb = preview(base, W, H)
+  // Compare the actual 360px proof to the same art without text. A glyph that
+  // measured well at full size can disappear after antialiasing and reduction.
+  const phone = PNG.sync.read(thumb)
+  const artOnly = PNG.sync.read(artThumb).data
+  for (const box of boxes) {
+    const left = floor((box.x * 360) / W),
+      right = ceil(((box.x + box.w) * 360) / W)
+    const top = floor((box.y * phone.height) / H),
+      bottom = ceil(((box.y + box.h) * phone.height) / H)
+    let strokes = 0,
+      strong = 0
+    for (let y = top; y < bottom; y++)
+      for (let x = left; x < right; x++) {
+        const k = 4 * (x + 360 * y)
+        const background = lum([artOnly[k], artOnly[k + 1], artOnly[k + 2]])
+        const foreground = lum([phone.data[k], phone.data[k + 1], phone.data[k + 2]])
+        const ratio = contrast(background, foreground)
+        if (ratio >= 1.3) strokes++
+        if (ratio >= 3) strong++
+      }
+    box.phoneInkHeight = +((box.h * 360) / W).toFixed(2)
+    box.phoneStrongPixels = strong
+    box.phoneStrongFraction = +(strong / Math.max(1, strokes)).toFixed(3)
+    if (feed) {
+      assert(
+        strong >= Math.max(4, strokes * 0.2),
+        'Weak strokes at 360 px for "' + box.text + '". Use heavier type or increase contrast.',
+      )
+    }
+  }
   const png = PNG.sync.write({ width: W, height: H, data: composite })
   const decoded = PNG.sync.read(png)
   assert(
@@ -731,10 +795,12 @@ async function render(b, dir, lock) {
   )
   return {
     png,
-    thumb: preview(composite, W, H),
-    artThumb: preview(base, W, H),
+    thumb,
+    artThumb,
     report: {
       engine: '@takumi-rs/core 2.23.2',
+      quality: feed ? 'feed' : 'standard',
+      previews: { phone: hash(thumb), art: hash(artThumb) },
       node: process.version,
       platform: process.platform,
       arch: process.arch,
@@ -782,6 +848,11 @@ async function main() {
   assert(!fs.existsSync(out), 'Choose an unused output directory')
   const brief = JSON.parse(fs.readFileSync(input, 'utf8'))
   const lock = lockFile === undefined ? undefined : JSON.parse(fs.readFileSync(lockFile, 'utf8'))
+  if (out === '--measure') {
+    const result = await render(brief, dirname(resolve(input)), lock, true)
+    console.log(JSON.stringify(result, null, 2))
+    return
+  }
   const { png, thumb, artThumb, report } = await render(brief, dirname(resolve(input)), lock)
   fs.mkdirSync(out)
   const write = (n, data) => fs.writeFileSync(join(out, n), data, { flag: 'wx' })
