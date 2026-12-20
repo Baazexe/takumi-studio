@@ -3,6 +3,9 @@
 i wanted to see if i could make posters with Codex without paying for image gen. here’s what i got.
 
 <p align="center">
+  <a href="gallery/light-studies/one-breath.png"><img src="gallery/light-studies/one-breath.jpg" width="49%" alt="One Breath. A freediver descends through a circle of silver fish in deep blue water."></a>
+  <a href="gallery/light-studies/sun-eater.png"><img src="gallery/light-studies/sun-eater.jpg" width="49%" alt="Sun Eater. A blue and copper moth spreads its wings against an orange sun. Its eyespots look like tiny eclipses."></a>
+  <br>
   <a href="gallery/night-sky/as-we-turn.png"><img src="gallery/night-sky/as-we-turn.jpg" width="49%" alt="As We Turn. Star trails circle above a hillside observatory at dusk."></a>
   <a href="gallery/night-sky/a-sea-of-stars.png"><img src="gallery/night-sky/a-sea-of-stars.jpg" width="49%" alt="A Sea of Stars. A gold crescent reflects in a dark teal sea."></a>
   <br>
@@ -10,7 +13,7 @@ i wanted to see if i could make posters with Codex without paying for image gen.
   <a href="gallery/night-sky/the-long-return.png"><img src="gallery/night-sky/the-long-return.jpg" width="49%" alt="The Long Return. A blue comet crosses the sky above a mountain valley."></a>
 </p>
 
-click any poster for the original 1080 × 1350 PNG.
+click any poster for the original PNG. the top two are 2160 × 2700. the night sky posters are 1080 × 1350.
 
 the star trails in *As We Turn* are 4,558 arcs drawn in JavaScript. every star turns through the same angle, so the ones farther from the center leave longer trails.
 
@@ -43,7 +46,7 @@ from the repo folder, run
 node scripts/init.mjs demo --demo
 ```
 
-this installs the pinned packages in a new `demo` folder and renders the five examples below. the night sky posters above are separate gallery pieces.
+this installs the pinned packages in a new `demo` folder and renders the five examples below. the six posters above are separate gallery pieces.
 
 | example | open | source |
 | --- | --- | --- |
