@@ -1,18 +1,20 @@
-# Draw a custom image with plates.mjs
+# Drawing with plates.mjs
 
-Use a short local .mjs file in the initialized project. Run it with node. The output is an opaque PNG for an art block or a type texture. Use the same pixel dimensions as your final design for a full-bleed plate. All coordinates and light radii are in pixels. All colors accept #rrggbb or [r,g,b] in 0–255. Use a seed to make the result repeatable.
+Write a local `.mjs` file in your project and run it with Node. Use the resulting opaque PNG as artwork or a texture for the type. For an edge-to-edge image, match the poster dimensions.
 
-## Pick a process that carries the idea
+Coordinates and light radii use pixels. Colors accept `#rrggbb` or `[r,g,b]` with channel values from 0 to 255. Keep the seed fixed for repeat renders.
 
-- For a scene with depth, build a dark ground, a distant plane with atmospheric falloff, an occluding near silhouette and a single motivated light source. Vary detail by distance. Combine low-frequency value noise for matter, sharp edges for focus, and very sparse bright detail. Use light to reveal or erase a shape. Keep a clean region for lettering.
-- For an object, find a distinctive contour. Draw it on a transparent canvas in SVG, then shape its highlights with metal(). Use a small radius for narrow strokes, a large one for an inflated form. Negative space inside the silhouette is a design surface. Give the object something to do to the rest of the layout.
-- For an argument or a relationship, use a spatial transformation. Compress, refract, disperse, split or concentrate one material. Define a transition with a function of position. Repeating the same stock object weakens a series.
-- For a print treatment, choose a real local image or a detailed generated plate. Apply screen() selectively. Limit contrast in secondary areas and leave type out of the screen. Inspect at actual display size for moiré.
-- For a headline that should become the illustration, align one texture with an adjacent shape. Offer real contrast in every letter. Only one text block needs to carry the idea.
+## A few ways to start
+
+- For a night scene, draw the distant shapes first. Soften them with haze, put the sharpest edges in front and decide where the light comes from. Leave a quiet spot for the title.
+- For a metallic object, draw its outline on a transparent SVG and use `metal()` for the highlights. A small bevel suits narrow strokes. A larger bevel rounds the surface.
+- To show a change across the page, vary the spacing, refraction or density with position. Use the subject to decide where the change happens.
+- For a print effect, apply `screen()` to part of a detailed plate or local image. Keep lettering separate and check for moiré at the final display size.
+- To run a texture through a headline, line it up with the artwork. Check the contrast of each letter. One textured block is usually enough.
 
 ## Working code
 
-The following small study demonstrates control of surface, light and a localized refractive region. Replace the geometry, color, scale, mood and behavior to fit each brief.
+This draws a streak of light and refracts one side. Run it from the initialized project.
 
 ```js
 import {Plate, ramp, smooth, blend, clamp} from './plates.mjs'

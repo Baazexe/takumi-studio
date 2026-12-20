@@ -1,28 +1,38 @@
 # Type and composition
 
-## Listen to the wording
+## Try the actual headline
 
-Run `node studio.mjs lock.json --specimen 1 faces.png` from the initialized folder for a contact sheet of the exact first phrase in 19 available settings. Use any other group number if appropriate. Labels show the face name and sample size. The sample uses default tracking and fits each face to the same area. Use a fresh file. The sample is a type study. Choose the final scale in context.
+From the project folder, run
 
-Compare the shapes that actually repeat in this phrase. Look at the opening and ending edges, rhythm of vertical strokes, apertures, spaces after punctuation and the weight of any numerals. Choose what gives the writing a voice. Decide where two words should pull together and where the reader should slow down. Treat titles, subheads, times and prices as different parts of one sentence.
+```sh
+node studio.mjs lock.json --specimen 1 faces.png
+```
 
-Use `parts` when an important word needs independent scale or position in a phrase. Preserve reading order. A line break should reward a second look or make the sentence easier to read. Confirm in the measured result that neighboring letters still separate. Compare actual ink edges and adjust the baseline for descenders when aligning two labels.
+Open `faces.png`. It shows the first phrase in 19 settings, each fitted to the same area. The labels give the face name and size. Change `1` to try another group and use a new filename each time.
 
-Use `node compare.mjs proof-a proof-b edit.png --edit` to isolate the type while preserving every position. Check which word wins on shape alone. The artwork can change the reading, so always inspect the complete pages too.
+Check the letters that repeat, the spaces after punctuation and the shape of the numbers. A face that works for the title can still make the price hard to read. Try the chosen face at its real size on the page. The sheet uses the default spacing.
 
-## When type determines the artwork
+Use [parts](brief.md#compose-a-phrase) to move or resize a word within a phrase. Keep the reading order intact. Check the ink edges with `--measure` and make sure the letters don't touch. When two labels sit side by side, watch for a descender pulling one label off the baseline.
 
-Use `node studio.mjs brief.json --stencil lock.json 1 title-mask.png` for a transparent stencil of the first text group in a custom brief. The index counts text blocks in input order from 1 and includes all the lines of the selected block. It uses the actual fitted Takumi glyphs at final coordinates. This is a working mask, not a candidate. It requires a fresh PNG path. It does not load the background or text textures.
+Run `node compare.mjs proof-a proof-b edit.png --edit` to see the lettering alone and in place. Check which word you read first in both views.
 
-Use the alpha channel in a local drawing script only when the idea depends on the letters. For instance, derive the shape of an unprinted area, the spacing of adjacent rules or a directional trail. Keep the text itself in an editable text block. Reserve clear space under its strokes for contrast. Never stamp extra copies of a protected phrase. Regenerate the stencil if the layout, wording, font or canvas changes. Save the script for revisions.
+## Draw from the letters
 
-## When imagery earns its place
+```sh
+node studio.mjs brief.json --stencil lock.json 1 title-mask.png
+```
 
-For a concrete object, choose an identifying detail. For a relationship, show the physical consequence. If a diagram represents values, compute every mark from the supplied data and label the units. In a photograph, consider what the crop excludes and whether the subject is still represented fairly. Keep important edges clear of text.
+This gives you the first text group in white on a transparent canvas, right where Takumi will print it. The number counts text blocks from 1 and includes all the lines in that block. Use a custom brief and an unused PNG path. The stencil skips the background and text textures.
 
-## Building a new plate
+Read the alpha channel in a local drawing script to cut a word out of a shape or extend a stroke. Keep the original text editable and give the letters enough contrast against the artwork. Don't duplicate the phrase. Save the script and rebuild the mask if the font, wording, layout or canvas changes.
 
-For example, a brief about many paths meeting can use a new local path drawing instead of a stock motif. Adapt the geometry to the message. Generate this with Node in the project, then use converge.svg as art. This drawing is conceptual, not measured data.
+## Working with images
+
+Pick the detail that identifies the object or shows what happened. For a photograph, check what the crop leaves out. Keep the meaning intact and leave important edges clear of text. For diagrams, calculate the marks from the source data and label the units.
+
+## Draw a local SVG
+
+To show paths meeting, save this as a Node script in your project and run it. Use `converge.svg` as the artwork. The curves are illustrative. Change their shape to suit the brief.
 
 ```js
 import {writeFileSync} from 'node:fs'
@@ -34,6 +44,6 @@ const strokes = Array.from({length:17},(_,i)=>{
 writeFileSync('converge.svg','<svg xmlns="http://www.w3.org/2000/svg" width="720" height="592" viewBox="0 0 720 592">'+strokes.join('')+'</svg>')
 ```
 
-Match stroke weight to final output. Thin hairlines can disappear at phone size. Keep the most important detail in a quiet part of the frame. For imported art with unintended internal whitespace adjust its viewBox or the surrounding field. Never crop a supplied mark without checking its safe area.
+Check fine strokes at phone size. If an imported SVG has too much space around it, check its `viewBox`. Respect the clear space around supplied marks.
 
-For carousel slides, choose a stable navigation cue only when useful. Preserve title size, grid and the horizontal position of recurring information. Alternate dense and quiet slides. Finish on a concrete takeaway, without manufactured engagement prompts.
+For a carousel, keep the headline size, grid and placement of recurring details consistent. Vary the density between slides. Add navigation only if it helps. End with the point you want people to remember.

@@ -5,18 +5,19 @@ description: Design and actually render polished, text-led PNG graphics with Tak
 
 # Takumi Studio
 
-Work from this folder on any host that can read files and run Node and npm. If the host has no skill loader, follow this file directly. Deliver a finished PNG. Use the bundled renderer, inspect the results as images, and revise until the words and composition both work. Never substitute an HTML mockup, screenshot, prompt, or unexecuted code for a render. Keep the user out of routine art-direction decisions.
+Make the design, render it with Takumi and open the PNG before you send it. Pick the design yourself unless the user asks to choose. A prompt, mockup, screenshot or script alone won't do.
 
-## 1. Freeze the brief
+## Get the words right
 
-- Capture the requested pixels, use, audience, exact on-image words, brand colors, supplied assets and exclusions. Default to 1080×1350 for feed posters, 1080 square for checklists and 1600×900 for wide covers. Follow explicit dimensions. Do not stretch a finished image to change aspect.
-- Extract exact lines, prices, proper names, dates, quotations and units from the source. Recheck them against the original. With exact copy, write a separate JSON array in lock.json **before** designing. Use one entry per text group. Preserve case, punctuation and duplicates. For example, ["Slow Light","12 MAY","Hall B"]. Never derive the lock from the rendered output or revise it to make a failed test pass.
-- When asked to write the copy, choose one takeaway. Aim for a concrete 2–7 word headline and one supporting thought. Remove explanatory scaffolding, fake attribution, extra logos, engagement bait, invented issue numbers, filler dates, arbitrary percentages and default badges. Keep supporting detail in the caption when allowed. Lock your chosen words too. For data check labels, units, denominator, significance and date. If missing information is essential, ask only for that.
-- Read [the art direction guide](references/direction.md). Decide what should do the work here. Type, space, a supplied photograph, a document, data and illustration are all legitimate. Use a drawing only if you can name what would be lost without it. Respect the user's aesthetic references and dislikes. Before composing, identify what makes this particular brief different from a neighboring one. Use that difference to organize the design.
+Start with the audience, where the graphic will appear, the size and anything the user wants included or left out. Use their brand colors, references and assets. If they haven't picked a size, use 1080 × 1350 for a feed poster, 1080 × 1080 for a checklist or 1600 × 900 for a wide cover. Rework the layout when the shape changes. Don't stretch the image.
 
-## 2. Prepare one local project
+Before designing, save the approved words in `lock.json`, one string per text group. For example, `["Slow Light","12 MAY","Hall B"]`. Check the spelling, case, punctuation, line breaks, repeated words, prices, dates and units against the original. Never build the lock from the result or change it to get a pass.
 
-Use Node 22 or 24 and npm. Resolve SKILL_DIR to the absolute folder containing this SKILL.md. Choose a fresh writable project path. Run the following from its parent, replacing the placeholder explicitly.
+If you're writing the copy, use a short headline (usually 2–7 words) and one supporting thought. Put extra detail in the caption when possible. Skip filler, badges, extra logos and engagement bait. Don't invent quotes, credits, dates, issue numbers or figures. For data, check labels, units, dates, denominators and what the figures mean. Ask only for missing details you need to finish. Lock the words you choose too.
+
+## Set up once
+
+Use Node 22 or 24 and npm. Replace `<SKILL_DIR>` with the absolute path to the folder holding this file. From a writable location, choose a new project folder and run
 
 ```sh
 node "<SKILL_DIR>/scripts/init.mjs" prints
@@ -24,20 +25,24 @@ cd prints
 npm ci --ignore-scripts --no-audit --no-fund
 ```
 
-Reuse that project across revisions. No global install, paid model API, hosted service, or browser is needed for the renderer. The first install needs access to npm or a populated cache. If native loading fails, check the platform and ensure optional packages are enabled. Try npm ci --include=optional --ignore-scripts --no-audit --no-fund. Be honest about any execution blocker. Do not install dependencies inside the skill or overwrite the user's own package files.
+Reuse that project for revisions. Keep dependencies out of the skill folder and leave the user's package files alone. If the host doesn't load skills, follow this file directly.
 
-Read [the brief format](references/brief.md). Use [type and composition](references/art.md) for craft decisions. For a custom drawing or material effect, consult [the drawing tools](references/plates.md). Only open the examples for a relevant technique. Never reuse a design by swapping the copy. For a benchmark or ballot read [the experiment guide](references/experiment.md). Treat quality claims as hypotheses until measured.
+The first install needs npm access or a populated cache. Rendering runs locally without a browser, API key or global install. If Takumi won't load, check platform support and try `npm ci --include=optional --ignore-scripts --no-audit --no-fund`. If you're blocked, explain what failed.
 
-## 3. Art-direct the page
+## Make two designs
 
-For an original open brief, make two distinct proposals. Follow the user's budget, format and brand. For a series, replay, correction or single-output trial, work within that constraint. Keep the decision with the agent.
+Read [how to choose a direction](references/direction.md), [the brief format](references/brief.md) and [the type guide](references/art.md). For original artwork or texture, see [the drawing tools](references/plates.md). For a comparison or ballot, follow [the test guide](references/experiment.md).
 
-1. Choose two genuinely different ideas using [the direction guide](references/direction.md). Decide what the audience experiences and what concrete detail of this subject changes each composition. Try each idea with an unrelated title. Discard one that works equally well for anything. A stock picture of the noun, a decorative pattern or a familiar type treatment is rarely sufficient.
-2. Before choosing the type, run `node studio.mjs lock.json --specimen 1 faces.png` and **open the image**. Substitute the 1-based index of the important phrase. This is a lettering sample, with no page design. Skip for a fixed identity, a phrase over 150 characters or a trial forbidding measurements. Select for the actual shapes, word spaces, number forms and voice. Decide how scale, cropping, line breaks, grounding and the placement of practical information form one composition. Use [the type guide](references/art.md).
-3. Work in `custom` layout. A page of words is complete when it makes the point. Add imagery when it gives the audience something specific. Use the given assets or draw original artwork in code when appropriate. Preserve the source. The built-in motifs and demonstrations are for compatibility and studying technique. Do not reuse their visual solutions.
-4. Use `"quality":"feed"` for new feed posters. Preserve the copy lock order and explicit line counts. For different sizes or placements inside one phrase, use [parts](references/brief.md#compose-a-phrase). Aim for at least 24 px of visible headline height and 9 px per line at 360 px wide. Start supporting text around 45–56 px on a 1080-wide canvas. Standard mode remains available for replays, brand layouts and other formats.
+For a new open brief, make two different designs. Follow any limits on attempts, revisions, brand, format or series. Stick to the requested scope for a replay, correction or single-render trial.
 
-Measure, then export each candidate to a fresh folder. In an initialized project run
+1. Decide what someone should notice first in each version. Swap in an unrelated title in your head. If the layout still works just as well, change the idea. A color swap doesn't count as a second design.
+2. Run `node studio.mjs lock.json --specimen 1 faces.png` and open the sheet. The number picks a phrase, starting at 1. Look at the actual letters, spaces and numbers. Skip this step for fixed typography, phrases over 150 characters or trials that rule out measurements.
+3. Use a `custom` layout. Type alone can carry either or both posters. If a picture adds something, use an approved asset or draw it in code. Keep the source. Look at examples only for a technique. Don't reskin a demo or reuse its motifs for a new brief.
+4. For new feed posters, set `"quality":"feed"`. Keep the text groups in lock order and respect required line counts. Use [parts](references/brief.md#compose-a-phrase) to size or place words separately. At 360 px wide, aim for at least 24 px of visible headline height and 9 px on every line. Start supporting text around 45–56 px on a 1080-wide canvas. Use standard mode for replays, brand layouts and other formats as needed.
+
+## Render and check
+
+Write one brief per design. Measure both, then export to fresh folders.
 
 ```sh
 node studio.mjs a.json --measure lock.json
@@ -47,16 +52,12 @@ node studio.mjs b.json proof-b lock.json
 node compare.mjs proof-a proof-b edit.png --edit
 ```
 
-The measurement calls check layout and words only. Repair failures at the source. Rebreak at phrase boundaries, reposition, increase space or use a narrower face. Preserve every required word. Never lower thresholds or bypass the renderer to hide a problem. Check report.json against the brief for copy, ink bounds, pre-grain contrast, dimensions and hash. Independently verify factual claims and text baked into imported images.
+Measurement checks the words and layout. The full render checks the artwork too. If a line doesn't fit, try a better break, a wider box or a narrower face. Fix the cause of every failure. Keep all required words, the renderer and the thresholds intact.
 
-## 4. Decide what survives
+Open `edit.png`. Each set of thumbnails shows the poster, its lettering and its background. The full phone previews sit below. For older proofs use `--type` instead of `--edit`. For one design, check its separate PNGs.
 
-**Open edit.png.** Each group of three miniatures shows the finished page, plain black type in place, and the surface without type. Below are both complete phone proofs. Judge the actual reading order before defending the concept. Look for one specific weakness in each, especially a plausible wrong reading or an interchangeable layout. Apply the [editing questions](references/direction.md#choose-from-the-rendered-evidence). Use a revision to correct the most consequential visible fault within the allowed budget. Keep the original if the revision loses its character. For older proofs use `--type` instead of `--edit`. For a single proof inspect the component PNGs.
+- Open each `phone.png` at 360 px wide. Read the smallest detail. Check the reading order, spacing, edges and contrast. Reject designs with copy errors, missing glyphs, touching letters, split phrases, competing headlines, cut logos, unreadable details or stray marks.
+- Open the leading `graphic.png` at full size. Check every slide in a carousel. Check the brand, facts, chart scales and words inside imported images separately. Rule out any design that gets them wrong. Review `report.json` for the copy, ink bounds, contrast before grain, dimensions and file hash. If you can't view the images, say which checks you couldn't do.
+- Find the biggest problem in each design. Use the [selection checks](references/direction.md#choose-the-final) to pick one. Within the allowed attempts, fix the biggest issue, then compare the revision with the original. If both miss the brief, change direction while there's time. If you're out of attempts, say what still needs work.
 
-Open each phone.png at 360 px wide with an image viewer. Read it in one glance. Then open the leading graphic.png at full size. If the viewer is unavailable say that the visual check remains incomplete. Do not claim a preview you did not see.
-
-Reject a candidate for any wrong character, stray mark, unsupported glyph, ambiguous scale, unintended tangent, weak foreground, cut logo, brand conflict, illegible detail, or competing first reads. Read the smallest fact at phone size. Watch for a line that almost touches the illustration, false alignment, busy edges, bad italics, or gaps that split a phrase. Recheck text baked into imported assets separately. Inspect every slide.
-
-Choose by clarity, character and fitness for the audience. If neither is convincing, change the premise and recheck within the allowed budget. If the budget is exhausted, be candid about the limitation. Never promise universal superiority. Preserve the winning brief, plate generator, lock and source assets for exact replays.
-
-Deliver the selected graphic.png at native size with a meaningful filename. Include concise alt text when helpful. Keep the editable brief, assets and report available. Offer multiple finals only when requested. Respect platform storage rules. Never publish automatically.
+Send the chosen PNG at its original size with a useful filename. Include alt text where helpful. Keep the editable brief, lock, artwork, drawing code and report for reruns. Send multiple finals only when asked. Follow the host's storage rules and never publish automatically.
