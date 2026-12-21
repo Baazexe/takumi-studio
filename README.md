@@ -3,6 +3,10 @@
 i wanted to see if i could make posters with Codex without paying for image gen. here’s what i got.
 
 <p align="center">
+  <a href="gallery/belfry/a-bell-for-no-one.png"><img src="gallery/belfry/a-bell-for-no-one.jpg" width="560" alt="A Bell for No One. A traveler in a red hood holds a lantern in a small boat beneath a cracked bell in a flooded city."></a>
+</p>
+
+<p align="center">
   <a href="gallery/light-studies/one-breath.png"><img src="gallery/light-studies/one-breath.jpg" width="49%" alt="One Breath. A freediver descends through a circle of silver fish in deep blue water."></a>
   <a href="gallery/light-studies/sun-eater.png"><img src="gallery/light-studies/sun-eater.jpg" width="49%" alt="Sun Eater. A blue and copper moth spreads its wings against an orange sun. Its eyespots look like tiny eclipses."></a>
   <br>
@@ -13,7 +17,7 @@ i wanted to see if i could make posters with Codex without paying for image gen.
   <a href="gallery/night-sky/the-long-return.png"><img src="gallery/night-sky/the-long-return.jpg" width="49%" alt="The Long Return. A blue comet crosses the sky above a mountain valley."></a>
 </p>
 
-click any poster for the original PNG. the top two are 2160 × 2700. the night sky posters are 1080 × 1350.
+click any poster for the original PNG. the first three are 2160 × 2700. the night sky posters are 1080 × 1350.
 
 the star trails in *As We Turn* are 4,558 arcs drawn in JavaScript. every star turns through the same angle, so the ones farther from the center leave longer trails.
 
@@ -46,7 +50,7 @@ from the repo folder, run
 node scripts/init.mjs demo --demo
 ```
 
-this installs the pinned packages in a new `demo` folder and renders the five examples below. the six posters above are separate gallery pieces.
+this installs the pinned packages in a new `demo` folder and renders the five examples below. the seven posters above are separate gallery pieces.
 
 | example | open | source |
 | --- | --- | --- |
